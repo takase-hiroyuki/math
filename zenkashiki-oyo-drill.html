@@ -128,14 +128,14 @@ table.seq td.cur{background:var(--amber-soft);font-weight:900}
 .choice.wrong{background:var(--ng-bg);border-color:var(--ng);color:var(--ng)}
 .choice:disabled{cursor:default;opacity:1}
 .choice.dim{opacity:.45}
-/* TeX-rendered formula images inside choice buttons */
-.choice.has-tex{display:flex;align-items:center;justify-content:center;min-height:78px;padding:10px 14px}
-.choice .tex-img{width:auto;height:auto;max-width:100%;max-height:54px;margin:0 auto;object-fit:contain}
-.choice .tex-dark{display:none}
-@media (prefers-color-scheme: dark){
-  .choice .tex-light{display:none}
-  .choice .tex-dark{display:block}
-}
+/* Formula choices are typeset as HTML text (stacked CSS fractions), not
+   images: dynamically inserted lazy <img> buttons silently rendered blank
+   in some browsers/webviews, leaving the choices empty. Text always shows. */
+.choice.has-formula{display:flex;align-items:center;justify-content:center;min-height:78px;padding:10px 14px;font-size:19px;line-height:1.35}
+.choice sub{font-size:.64em}
+.fx{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.12;font-size:.8em;font-weight:900;text-align:center}
+.fx .fx-n{padding:0 5px 1px;border-bottom:2.5px solid currentColor}
+.fx .fx-d{padding:1px 5px 0}
 .tex-inline{width:auto;height:auto;max-height:30px;max-width:220px;display:inline-block;vertical-align:middle;object-fit:contain}
 .tex-inline.tex-dark{display:none}
 @media (prefers-color-scheme: dark){
@@ -587,6 +587,11 @@ function startQuiz(m){
   show(quizScr);
   renderQ();
 }
+/* Typeset a choice's text: turn "a/b" into a stacked fraction (TeX-style)
+   rendered as plain HTML, so formula buttons never depend on image loading. */
+function fmtChoice(html){
+  return html.replace(/(\d+)\/(\d+)/g,'<span class="fx"><span class="fx-n">$1</span><span class="fx-d">$2</span></span>');
+}
 function renderQ(){
   answered=false;
   var q=queue[idx];
@@ -609,12 +614,13 @@ function renderQ(){
     var b=document.createElement("button");
     b.className="choice";
     if(q.choiceTex && q.choiceTex[i]){
-      /* TeX-rendered image button: stacked fractions & subscripts stay large and legible */
-      b.classList.add("has-tex");
+      /* Formula button typeset as HTML text (stacked fractions, real subscripts):
+         the previous TeX <img> buttons came up completely blank in some
+         browsers/webviews, so the choices must not depend on images. */
+      b.classList.add("has-formula");
       var alt=(q.choiceAlt && q.choiceAlt[i]) ? q.choiceAlt[i] : c.replace(/<[^>]*>/g,"");
       b.setAttribute("aria-label",alt);
-      b.innerHTML='<img class="tex-img tex-light" src="assets/tex/'+q.choiceTex[i]+'-light.png" alt="'+alt+'" loading="lazy">'
-        +'<img class="tex-img tex-dark" src="assets/tex/'+q.choiceTex[i]+'-dark.png" alt="" aria-hidden="true" loading="lazy">';
+      b.innerHTML=fmtChoice(c);
     }else{
       b.innerHTML=c;
     }
@@ -641,8 +647,7 @@ function choose(i,btn){
   var v=document.getElementById("verdict");
   if(correct){ v.textContent="⭕ 正解！ ＋"+q.points+"点"; }
   else if(q.choiceTex && q.choiceTex[q.answer]){
-    var valt=(q.choiceAlt && q.choiceAlt[q.answer]) ? q.choiceAlt[q.answer] : q.choices[q.answer].replace(/<[^>]*>/g,"");
-    v.innerHTML='❌ 残念… 正解は <img class="tex-inline tex-light" src="assets/tex/'+q.choiceTex[q.answer]+'-light.png" alt="'+valt+'"><img class="tex-inline tex-dark" src="assets/tex/'+q.choiceTex[q.answer]+'-dark.png" alt="" aria-hidden="true"> です';
+    v.innerHTML='❌ 残念… 正解は '+fmtChoice(q.choices[q.answer])+' です';
   }else{
     v.textContent="❌ 残念… 正解は「"+q.choices[q.answer].replace(/<[^>]*>/g,"")+"」";
   }
@@ -681,8 +686,9 @@ function renderResult(){
     var rs=results.filter(function(r){return r.q.theme===t[0];});
     if(!rs.length) return;
     var s=rs.reduce(function(a,r){return a+(r.correct?r.q.points:0);},0);
+    var m=rs.reduce(function(a,r){return a+r.q.points;},0);
     var d=document.createElement("div"); d.className="bd";
-    d.innerHTML='<div class="t">'+t[1]+'</div><div class="s">'+s+'<small style="font-size:.55em;color:var(--muted)"> / '+(rs.length*10)+'点</small></div>';
+    d.innerHTML='<div class="t">'+t[1]+'</div><div class="s">'+s+'<small style="font-size:.55em;color:var(--muted)"> / '+m+'点</small></div>';
     bd.appendChild(d);
   });
   /* review */
@@ -696,8 +702,7 @@ function renderResult(){
       var d=document.createElement("div"); d.className="review-item";
       function choiceDisp(qq,ci){
         if(qq.choiceTex && qq.choiceTex[ci]){
-          var a=(qq.choiceAlt && qq.choiceAlt[ci]) ? qq.choiceAlt[ci] : qq.choices[ci].replace(/<[^>]*>/g,"");
-          return '<img class="tex-inline tex-light" src="assets/tex/'+qq.choiceTex[ci]+'-light.png" alt="'+a+'"><img class="tex-inline tex-dark" src="assets/tex/'+qq.choiceTex[ci]+'-dark.png" alt="" aria-hidden="true">';
+          return fmtChoice(qq.choices[ci]);
         }
         return qq.choices[ci];
       }
