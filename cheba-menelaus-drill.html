@@ -1,0 +1,2757 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="riso">
+<title>チェバ・メネラウスの定理 ステップアップ演習</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+
+  /* 1. Riso palette & tokens */
+  --background: #f7f3ea;
+  --surface-container-low: #ffffff;
+  --surface-container: #efe8d8;
+  --surface-container-high: #fff8b3;
+
+  --on-surface: #1d2a5a;
+  --on-surface-variant: #3d4775;
+
+  --outline: #1d2a5a;
+  --outline-variant: #c3c6d9;
+
+  --primary: #006aa8;
+  --on-primary: #ffffff;
+  --primary-container: #ffe800;
+  --on-primary-container: #1d2a5a;
+  --secondary: #ff52b4;
+  --tertiary: #d00074;
+  --error: #c0262d;
+  --on-error: #ffffff;
+
+  --data-1: #0078bf;
+  --data-2: #d00074;
+  --data-3: #1d2a5a;
+  --data-4: #d9531e;
+  --data-context: #b4b8cc;
+
+  --font-headline: 'Noto Sans JP', 'Archivo', sans-serif;
+  --font-body: 'Noto Sans JP', 'Work Sans', sans-serif;
+  --font-label: 'Space Mono', 'Noto Sans JP', monospace;
+
+  --rounded: 0.25rem;
+  --rounded-lg: 0.5rem;
+  --rounded-full: 9999px;
+
+  --misregister: 3px 2px 0 rgb(255 82 180 / 0.85);
+  --ink-border: 2px solid var(--outline);
+  --offset-pink: 5px 5px 0 var(--secondary);
+  --offset-blue: 5px 5px 0 var(--primary);
+  --offset-sm: 3px 3px 0 var(--primary);
+  --offset-sm-pink: 3px 3px 0 var(--secondary);
+  --halftone: radial-gradient(rgb(29 42 90 / 0.07) 1px, transparent 1.2px);
+  --halftone-size: 6px 6px;
+
+  /* 3. Shared tokens */
+  --positive: #11684d;
+  --on-positive: #ffffff;
+  --positive-tint: #e3f4ee;
+  --error-tint: #fdeaea;
+  --warning: #a94400;
+  --focus: #006aa8;
+
+  /* Type scale (Focused Tool) */
+  --display-size: clamp(1.75rem, 1.35rem + 1.3vw, 2.35rem);
+  --headline-size: clamp(1.25rem, 1.08rem + 0.5vw, 1.55rem);
+  --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --body-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.03rem);
+  --label-size: 0.78rem;
+
+  /* Spacing scale */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  background-image: var(--halftone);
+  background-size: var(--halftone-size);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.6;
+}
+header { position: static !important; }
+
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+.page-grid {
+  display: grid;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  max-width: 1240px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.page-grid * { min-width: 0; }
+
+/* Focus accessibility */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Header */
+.hero-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-md) var(--space-lg);
+  align-items: end;
+  padding-bottom: var(--space-md);
+  border-bottom: 2px solid var(--outline);
+}
+.kicker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--primary);
+  color: var(--on-primary);
+  border-radius: var(--rounded-full);
+  padding: var(--space-xs) var(--space-sm);
+}
+.stamp-jp {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--label-size);
+  letter-spacing: 0;
+  text-transform: none;
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border: 1.5px solid var(--outline);
+  border-radius: var(--rounded-full);
+  padding: var(--space-xs) var(--space-sm);
+}
+.misregister {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-weight: 900;
+  font-size: var(--display-size);
+  line-height: 1.12;
+  color: var(--primary);
+  text-shadow: var(--misregister);
+  letter-spacing: -0.01em;
+}
+.hero-sub {
+  margin: var(--space-sm) 0 0;
+  max-width: 65ch;
+  color: var(--on-surface-variant);
+  font-size: var(--body-size);
+}
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  box-shadow: var(--offset-sm);
+  transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.btn:hover:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--primary);
+}
+.btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+.btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.btn-primary {
+  background: var(--secondary);
+  color: var(--on-surface);
+  box-shadow: var(--offset-sm);
+}
+.btn-yellow {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  box-shadow: var(--offset-sm);
+}
+.btn-blue {
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--offset-sm-pink);
+}
+.btn-blue:hover:not(:disabled) {
+  box-shadow: 2px 2px 0 var(--secondary);
+}
+.btn-ghost {
+  background: var(--surface-container-low);
+  box-shadow: none;
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-container);
+  transform: none;
+  box-shadow: none;
+}
+
+/* Stage Selector & KPI Strip */
+.stage-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.stage-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  text-align: left;
+  padding: var(--space-md);
+  min-height: 44px;
+  background: var(--surface-container-low);
+  border: var(--ink-border);
+  border-radius: var(--rounded-lg);
+  box-shadow: var(--offset-sm-pink);
+  cursor: pointer;
+  transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.stage-card:nth-child(even) {
+  box-shadow: var(--offset-sm);
+}
+.stage-card:hover {
+  transform: translate(1px, 1px);
+}
+.stage-card.is-active {
+  background: var(--surface-container-high);
+  box-shadow: var(--offset-blue);
+}
+.stage-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+.stage-num {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: var(--label-size);
+  letter-spacing: 0.06em;
+  color: var(--primary);
+}
+.stage-progress-pill {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 700;
+  padding: 2px var(--space-sm);
+  border-radius: var(--rounded-full);
+  border: 1.5px solid var(--outline);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+}
+.stage-card.is-complete .stage-progress-pill {
+  background: var(--positive);
+  color: var(--on-positive);
+  border-color: var(--positive);
+}
+.stage-title {
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: 0.98rem;
+  line-height: 1.3;
+  color: var(--on-surface);
+}
+.stage-desc {
+  font-size: 0.82rem;
+  color: var(--on-surface-variant);
+  line-height: 1.4;
+}
+
+/* Status summary bar */
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface-container-low);
+  border: var(--ink-border);
+  border-radius: var(--rounded-lg);
+}
+.status-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-lg);
+}
+.metric-inline {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+.metric-label {
+  font-size: var(--label-size);
+  font-weight: 700;
+  color: var(--on-surface-variant);
+}
+.metric-val {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+.metric-val-accent {
+  color: var(--tertiary);
+}
+.q-dots {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+.q-dot {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--rounded);
+  border: var(--ink-border);
+  background: var(--surface-container-low);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.q-dot.is-current {
+  background: var(--primary-container);
+  box-shadow: 2px 2px 0 var(--outline);
+}
+.q-dot.is-correct {
+  background: var(--positive);
+  color: var(--on-positive);
+  border-color: var(--positive);
+}
+.q-dot.is-wrong {
+  background: var(--error-tint);
+  color: var(--error);
+  border-color: var(--error);
+}
+
+/* Main Quiz Workspace — 図を左・問題を右に常時横並び */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+.workspace-grid > section:first-child {
+  position: sticky;
+  top: 12px;
+}
+
+.ink-block {
+  background: var(--surface-container-low);
+  border: var(--ink-border);
+  border-radius: var(--rounded-lg);
+  box-shadow: var(--offset-pink);
+  padding: var(--space-lg);
+}
+.ink-block-blue {
+  box-shadow: var(--offset-blue);
+}
+.ink-block-yellow {
+  background: var(--surface-container-high);
+  box-shadow: var(--offset-blue);
+}
+
+/* Diagram Stage */
+.diagram-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+.legend-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend-dot-vertex {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--tertiary);
+  border: 2px solid var(--on-primary);
+  box-shadow: 0 0 0 1.5px var(--tertiary);
+}
+.legend-dot-div {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: var(--primary);
+  border: 1.5px solid var(--on-primary);
+  box-shadow: 0 0 0 1.5px var(--primary);
+}
+.svg-stage-wrap {
+  position: relative;
+  background: var(--background);
+  border: 1.5px solid var(--outline);
+  border-radius: var(--rounded);
+  padding: var(--space-xs);
+  min-height: 290px;
+}
+.geo-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+/* SVG classes using tokens */
+.svg-tri-edge {
+  stroke: var(--on-surface);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.svg-ext-edge {
+  stroke: var(--on-surface-variant);
+  stroke-width: 1.8;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+}
+.svg-ceva-line {
+  stroke: var(--primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.82;
+}
+.svg-menelaus-line {
+  stroke: var(--primary);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.svg-trace-seg {
+  stroke: var(--secondary);
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.72;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+.svg-trace-arrow {
+  fill: var(--tertiary);
+}
+.svg-point-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+.svg-point-vertex {
+  fill: var(--tertiary);
+  stroke: var(--surface-container-low);
+  stroke-width: 2.5;
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+.svg-point-div {
+  fill: var(--primary);
+  stroke: var(--surface-container-low);
+  stroke-width: 2.5;
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+.svg-point-center {
+  fill: var(--on-surface);
+  stroke: var(--surface-container-low);
+  stroke-width: 2;
+}
+.svg-point-ring {
+  fill: none;
+  stroke: var(--primary-container);
+  stroke-width: 4;
+}
+.svg-label-bg {
+  fill: var(--background);
+  opacity: 0.88;
+}
+.svg-label-vertex {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 15px;
+  fill: var(--tertiary);
+}
+.svg-label-div {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 15px;
+  fill: var(--primary);
+}
+.svg-label-center {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 14px;
+  fill: var(--on-surface);
+}
+.svg-ratio-badge {
+  fill: var(--surface-container-high);
+  stroke: var(--outline);
+  stroke-width: 1.5;
+}
+.svg-ratio-text {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 12px;
+  fill: var(--on-surface);
+}
+
+.diagram-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+.trace-caption {
+  font-size: 0.85rem;
+  color: var(--on-surface-variant);
+  font-weight: 500;
+}
+
+/* Question Panel */
+.q-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+.q-title {
+  margin: 0 0 var(--space-sm);
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: var(--headline-size);
+  line-height: 1.3;
+  color: var(--on-surface);
+}
+.q-prompt {
+  margin: 0 0 var(--space-md);
+  color: var(--on-surface);
+  font-size: var(--body-size);
+}
+.tag-vertex {
+  color: var(--tertiary);
+  font-weight: 700;
+}
+.tag-div {
+  color: var(--primary);
+  font-weight: 700;
+}
+.hl-yellow {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  padding: 0 4px;
+  font-weight: 700;
+}
+
+/* Fractions & Equations */
+.eq-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background: var(--background);
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  margin-bottom: var(--space-md);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  line-height: 1.15;
+  margin: 0 2px;
+}
+.frac-num {
+  padding: 0 4px 3px;
+  border-bottom: 2px solid var(--outline);
+  min-width: 34px;
+  text-align: center;
+}
+.frac-den {
+  padding: 3px 4px 0;
+  min-width: 34px;
+  text-align: center;
+}
+.slot-empty {
+  color: var(--on-surface-variant);
+  background: var(--surface-container);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+.slot-filled {
+  color: var(--on-surface);
+}
+.slot-vertex {
+  color: var(--tertiary);
+}
+.slot-div {
+  color: var(--primary);
+}
+
+/* Point Picker Strip for Route Builder */
+.picker-section {
+  margin-bottom: var(--space-md);
+}
+.picker-label {
+  display: block;
+  font-size: var(--label-size);
+  font-weight: 700;
+  color: var(--on-surface-variant);
+  margin-bottom: var(--space-xs);
+}
+.point-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.pt-btn {
+  min-width: 48px;
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  background: var(--surface-container-low);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.pt-btn:hover:not(:disabled) {
+  background: var(--surface-container-high);
+  transform: translateY(-1px);
+}
+.pt-btn.is-vertex {
+  color: var(--tertiary);
+}
+.pt-btn.is-div {
+  color: var(--primary);
+}
+.pt-btn.is-next-hint {
+  box-shadow: 0 0 0 2px var(--primary-container);
+}
+.pt-type-chip {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.builder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+/* Multiple-choice Options */
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+.option-btn {
+  width: 100%;
+  min-height: 52px;
+  padding: var(--space-sm) var(--space-md);
+  text-align: left;
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  background: var(--surface-container-low);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  box-shadow: 2px 2px 0 var(--outline);
+  transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.option-btn:hover:not(:disabled) {
+  background: var(--surface-container-high);
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--outline);
+}
+.option-btn:disabled {
+  cursor: default;
+}
+.option-key {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: var(--rounded);
+  border: 1.5px solid var(--outline);
+  background: var(--surface-container);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.option-body {
+  font-weight: 600;
+  font-size: 0.98rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.option-btn.is-correct {
+  background: var(--positive-tint);
+  border-color: var(--positive);
+  box-shadow: 3px 3px 0 var(--positive);
+}
+.option-btn.is-correct .option-key {
+  background: var(--positive);
+  color: var(--on-positive);
+  border-color: var(--positive);
+}
+.option-btn.is-wrong {
+  background: var(--error-tint);
+  border-color: var(--error);
+  box-shadow: 3px 3px 0 var(--error);
+}
+.option-btn.is-wrong .option-key {
+  background: var(--error);
+  color: var(--on-error);
+  border-color: var(--error);
+}
+
+/* Feedback & Hint Boxes */
+.hint-box {
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface-container-high);
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  margin-bottom: var(--space-md);
+  font-size: 0.92rem;
+}
+.feedback-box {
+  padding: var(--space-md);
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  margin-top: var(--space-md);
+}
+.feedback-box.is-correct {
+  background: var(--positive-tint);
+  border-color: var(--positive);
+}
+.feedback-box.is-wrong {
+  background: var(--error-tint);
+  border-color: var(--error);
+}
+.feedback-head {
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: 1.05rem;
+  margin: 0 0 var(--space-xs);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.feedback-box.is-correct .feedback-head { color: var(--positive); }
+.feedback-box.is-wrong .feedback-head { color: var(--error); }
+.feedback-text {
+  margin: 0 0 var(--space-md);
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+.feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* Stage Summary Banner */
+.summary-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-md);
+  align-items: center;
+}
+.summary-title {
+  margin: 0 0 var(--space-xs);
+  font-family: var(--font-headline);
+  font-weight: 900;
+  font-size: var(--headline-size);
+}
+
+/* Reference Guide Section (Cheat Sheet) */
+.ref-section {
+  display: grid;
+  gap: var(--space-md);
+}
+.section-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  border-top: 2px solid var(--outline);
+  padding-top: var(--space-md);
+}
+.section-h2 {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-weight: 900;
+  font-size: var(--headline-size);
+  color: var(--primary);
+  text-shadow: var(--misregister);
+}
+.card-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: var(--space-lg);
+}
+.ref-card-title {
+  margin: 0 0 var(--space-sm);
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: var(--subhead-size);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.ref-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-xs);
+}
+.sources-footer {
+  border-top: 1px solid var(--outline-variant);
+  padding-top: var(--space-md);
+  font-size: 0.85rem;
+  color: var(--on-surface-variant);
+}
+
+/* School illustration banner — 調布北高 */
+.school-banner {
+  border: var(--ink-border);
+  border-radius: var(--rounded-lg);
+  box-shadow: var(--offset-pink);
+  background: var(--surface-container-low);
+  overflow: hidden;
+}
+.school-banner svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.school-banner .sb-bg { fill: #fff3a6; }
+.school-banner .sb-sky { fill: #bfe6f7; }
+.school-banner .sb-building { fill: #ffffff; stroke: var(--outline); stroke-width: 3; }
+.school-banner .sb-roof { fill: var(--secondary); stroke: var(--outline); stroke-width: 3; }
+.school-banner .sb-window { fill: #9fd3ee; stroke: var(--outline); stroke-width: 2; }
+.school-banner .sb-door { fill: var(--primary); stroke: var(--outline); stroke-width: 2.5; }
+.school-banner .sb-flag { fill: var(--tertiary); }
+.school-banner .sb-tri { fill: none; stroke: var(--primary); stroke-width: 5; stroke-linejoin: round; }
+.school-banner .sb-tri-line { stroke: var(--tertiary); stroke-width: 3.5; stroke-linecap: round; }
+.school-banner .sb-dot-v { fill: var(--tertiary); stroke: #fff; stroke-width: 2.5; }
+.school-banner .sb-dot-d { fill: var(--primary); stroke: #fff; stroke-width: 2.5; }
+.school-banner .sb-name-bg { fill: var(--primary); stroke: var(--outline); stroke-width: 3; }
+.school-banner .sb-name {
+  font-family: var(--font-headline);
+  font-weight: 900;
+  font-size: 64px;
+  letter-spacing: 0.08em;
+  fill: #ffffff;
+}
+.school-banner .sb-sub {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 19px;
+  fill: var(--on-surface);
+}
+.school-banner .sb-formula {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 17px;
+  fill: var(--on-surface);
+}
+
+/* Container query for question card */
+.q-container { container-type: inline-size; }
+@container (min-width: 460px) {
+  .options-grid.two-col {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Responsive — 図と問題は全幅で横並びを維持（上下に積まない） */
+@media (max-width: 900px) {
+  .workspace-grid {
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+    gap: var(--space-md);
+  }
+  .stage-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .svg-stage-wrap {
+    min-height: 230px;
+  }
+  .ink-block {
+    padding: var(--space-md);
+  }
+}
+@media (max-width: 640px) {
+  .page-grid {
+    padding: 10px;
+    gap: var(--space-md);
+    max-width: 100%;
+  }
+  .hero-header {
+    grid-template-columns: 1fr;
+  }
+  .header-actions {
+    justify-content: flex-start;
+  }
+  .stage-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .summary-banner {
+    grid-template-columns: 1fr;
+  }
+  /* スマホでも図＝左／問題＝右。縦積みにしない */
+  .workspace-grid {
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+    gap: 10px;
+  }
+  .workspace-grid > section:first-child {
+    top: 8px;
+  }
+  .ink-block {
+    padding: 10px;
+  }
+  .svg-stage-wrap {
+    min-height: 168px;
+    padding: 4px;
+  }
+  .diagram-header {
+    margin-bottom: 6px;
+  }
+  .legend-group {
+    gap: 6px 8px;
+    font-size: 0.72rem;
+    line-height: 1.35;
+  }
+  .diagram-controls {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .trace-caption {
+    font-size: 0.78rem;
+  }
+  .q-title {
+    font-size: 1.05rem;
+  }
+  .q-prompt {
+    font-size: 0.88rem;
+    margin-bottom: var(--space-sm);
+  }
+  .q-meta {
+    margin-bottom: 6px;
+  }
+  .option-btn {
+    padding: 8px;
+    gap: 8px;
+    min-height: 44px;
+  }
+  .option-body {
+    font-size: 0.88rem;
+  }
+  .eq-box {
+    padding: 8px 6px;
+    font-size: 0.92rem;
+    gap: 4px;
+  }
+  .pt-btn {
+    min-width: 42px;
+    padding: 4px 6px;
+  }
+}
+@media (max-width: 420px) {
+  .workspace-grid {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: 8px;
+  }
+  .svg-stage-wrap {
+    min-height: 148px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="page-grid">
+
+  <!-- Header -->
+  <header class="hero-header">
+    <div>
+      <div class="kicker-row">
+        <span class="stamp">MATH A · GEOMETRY DRILL</span>
+        <span class="stamp-jp">高校1年・図形の性質</span>
+      </div>
+      <h1 class="misregister">チェバ・メネラウスの定理 実践ドリル</h1>
+      <p class="hero-sub">
+        式を丸暗記せず、<span class="tag-vertex">頂点</span> と <span class="tag-div">分点</span> を交互にたどる「一筆書き」の感覚を身につけよう。見分け方・ルート構築・外分点・基本計算の4ステップ・全20問（1問5点・100点満点）で攻略します。
+      </p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-yellow" id="btn-toggle-ref">
+        早見表を見る
+      </button>
+      <button type="button" class="btn btn-ghost" id="btn-reset">
+        進捗をリセット
+      </button>
+    </div>
+  </header>
+
+  <!-- Illustration: 調布北高 -->
+  <figure class="school-banner" style="margin:0;" aria-label="調布北高のイラスト">
+    <svg viewBox="0 0 1180 250" role="img" aria-labelledby="sb-title sb-desc" preserveAspectRatio="xMidYMid meet">
+      <title id="sb-title">調布北高</title>
+      <desc id="sb-desc">調布北高の校舎と、チェバ・メネラウスの三角形の図形を描いたイラスト</desc>
+      <rect class="sb-bg" x="0" y="0" width="1180" height="250"></rect>
+      <rect class="sb-sky" x="0" y="0" width="1180" height="118"></rect>
+      <!-- sun -->
+      <circle cx="1060" cy="52" r="30" fill="#ffe800" stroke="#1d2a5a" stroke-width="3"></circle>
+      <!-- school building (left) -->
+      <g>
+        <polygon class="sb-roof" points="70,92 230,38 390,92"></polygon>
+        <rect class="sb-building" x="92" y="92" width="276" height="118"></rect>
+        <rect class="sb-window" x="118" y="112" width="42" height="34"></rect>
+        <rect class="sb-window" x="178" y="112" width="42" height="34"></rect>
+        <rect class="sb-window" x="238" y="112" width="42" height="34"></rect>
+        <rect class="sb-window" x="298" y="112" width="42" height="34"></rect>
+        <rect class="sb-door" x="204" y="158" width="52" height="52"></rect>
+        <polygon class="sb-flag" points="230,38 230,10 262,19 230,28"></polygon>
+        <line x1="230" y1="38" x2="230" y2="8" stroke="#1d2a5a" stroke-width="3"></line>
+      </g>
+      <!-- triangle motif (right) : Ceva -->
+      <g>
+        <polygon class="sb-tri" points="950,34 830,196 1080,196"></polygon>
+        <line class="sb-tri-line" x1="950" y1="34" x2="955" y2="196"></line>
+        <line class="sb-tri-line" x1="830" y1="196" x2="1006" y2="92"></line>
+        <line class="sb-tri-line" x1="1080" y1="196" x2="902" y2="104"></line>
+        <circle class="sb-dot-v" cx="950" cy="34" r="9"></circle>
+        <circle class="sb-dot-v" cx="830" cy="196" r="9"></circle>
+        <circle class="sb-dot-v" cx="1080" cy="196" r="9"></circle>
+        <rect class="sb-dot-d" x="947" y="188" width="14" height="14" transform="rotate(45 954 195)"></rect>
+        <rect class="sb-dot-d" x="998" y="84" width="14" height="14" transform="rotate(45 1005 91)"></rect>
+        <rect class="sb-dot-d" x="894" y="96" width="14" height="14" transform="rotate(45 901 103)"></rect>
+        <circle cx="955" cy="132" r="7" fill="#1d2a5a" stroke="#fff" stroke-width="2"></circle>
+      </g>
+      <!-- School name plate (center, large and fully visible) -->
+      <rect class="sb-name-bg" x="400" y="52" width="400" height="96" rx="10"></rect>
+      <text class="sb-name" x="600" y="122" text-anchor="middle">調布北高</text>
+      <text class="sb-sub" x="600" y="182" text-anchor="middle">数学A「図形の性質」— 一筆書きで定理を攻略しよう！</text>
+      <text class="sb-formula" x="600" y="216" text-anchor="middle">頂点 → 分点 → 頂点 … ＝ 1</text>
+    </svg>
+  </figure>
+
+  <!-- 4-Step Stage Selector -->
+  <nav class="stage-strip" aria-label="学習ステップ選択">
+    <button type="button" class="stage-card is-active" id="stage-btn-0">
+      <div class="stage-card-top">
+        <span class="stage-num">STEP 01</span>
+        <span class="stage-progress-pill" id="stage-pill-0">0 / 5</span>
+      </div>
+      <div class="stage-title">定理の見分け方</div>
+      <div class="stage-desc">共点（チェバ）か共線（メネラウス）かを拡張図形まで含めて判定</div>
+    </button>
+
+    <button type="button" class="stage-card" id="stage-btn-1">
+      <div class="stage-card-top">
+        <span class="stage-num">STEP 02</span>
+        <span class="stage-progress-pill" id="stage-pill-1">0 / 5</span>
+      </div>
+      <div class="stage-title">一周する比の作り方</div>
+      <div class="stage-desc">「頂点 → 分点 → 頂点」の交互一筆書きで式を組み立てる</div>
+    </button>
+
+    <button type="button" class="stage-card" id="stage-btn-2">
+      <div class="stage-card-top">
+        <span class="stage-num">STEP 03</span>
+        <span class="stage-progress-pill" id="stage-pill-2">0 / 5</span>
+      </div>
+      <div class="stage-title">外分点の比の取り方</div>
+      <div class="stage-desc">キツネ型の「戻って跳ねる」動きと延長上の長さ計算</div>
+    </button>
+
+    <button type="button" class="stage-card" id="stage-btn-3">
+      <div class="stage-card-top">
+        <span class="stage-num">STEP 04</span>
+        <span class="stage-progress-pill" id="stage-pill-3">0 / 5</span>
+      </div>
+      <div class="stage-title">基本計算＆複合問題</div>
+      <div class="stage-desc">比の向きをそろえて計算し、2つの定理の合わせ技に挑戦</div>
+    </button>
+  </nav>
+
+  <!-- Live Score & Question Navigator -->
+  <section class="status-bar" aria-label="進捗状況と問題移動">
+    <div class="status-metrics">
+      <div class="metric-inline">
+        <span class="metric-label">総合クリア</span>
+        <span class="metric-val" id="total-cleared">0 / 20</span>
+      </div>
+      <div class="metric-inline">
+        <span class="metric-label">得点（1問5点）</span>
+        <span class="metric-val metric-val-accent" id="total-score">0 / 100点</span>
+      </div>
+      <div class="metric-inline">
+        <span class="metric-label">現在のステップ</span>
+        <span class="metric-val metric-val-accent" id="current-step-label">STEP 01</span>
+      </div>
+    </div>
+    <div class="q-dots" id="q-dots-container" role="group" aria-label="このステップの問題番号"></div>
+  </section>
+
+  <!-- Main Quiz Workspace -->
+  <main class="workspace-grid">
+    <!-- Left: Interactive Geometry Diagram -->
+    <section class="ink-block" aria-label="図形キャンバス">
+      <div class="diagram-header">
+        <div class="legend-group">
+          <span class="legend-item"><span class="legend-dot-vertex" aria-hidden="true"></span><span class="tag-vertex">頂点</span>（三角形の角）</span>
+          <span class="legend-item"><span class="legend-dot-div" aria-hidden="true"></span><span class="tag-div">分点</span>（交点・内分/外分点）</span>
+        </div>
+        <span class="stamp" id="diagram-mode-badge">DIAGRAM</span>
+      </div>
+
+      <div class="svg-stage-wrap">
+        <svg id="geo-svg" class="geo-svg" viewBox="0 0 420 310" role="img" aria-label="三角形と点・直線の幾何図形">
+          <defs>
+            <marker id="trace-arrow-marker" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" class="svg-trace-arrow"></path>
+            </marker>
+          </defs>
+          <g id="svg-layer-ext"></g>
+          <g id="svg-layer-lines"></g>
+          <g id="svg-layer-trace"></g>
+          <g id="svg-layer-tri"></g>
+          <g id="svg-layer-ratios"></g>
+          <g id="svg-layer-points"></g>
+        </svg>
+      </div>
+
+      <div class="diagram-controls">
+        <span class="trace-caption" id="trace-caption">図を見ながら右の問題に答えよう</span>
+        <button type="button" class="btn btn-ghost" id="btn-replay-trace" style="display:none;">
+          一筆書きをアニメ再生
+        </button>
+      </div>
+    </section>
+
+    <!-- Right: Question & Interactive Response Panel -->
+    <section class="ink-block ink-block-blue q-container" aria-label="問題と解答エリア">
+      <div class="q-meta">
+        <span class="stamp" id="q-index-badge">STEP 01 · Q1 / 5</span>
+        <span class="stamp-jp" id="q-type-badge">4択問題</span>
+      </div>
+
+      <h2 class="q-title" id="q-title">読み込み中…</h2>
+      <p class="q-prompt" id="q-prompt"></p>
+
+      <!-- Route Builder UI (shown for interactive path questions) -->
+      <div id="builder-area" style="display:none;">
+        <div class="eq-box" id="eq-box" aria-live="polite"></div>
+
+        <div class="picker-section">
+          <span class="picker-label">図の点（または下のボタン）を「頂点 → 分点 → 頂点…」の順にタップして1周させよう：</span>
+          <div class="point-btn-row" id="point-btn-row"></div>
+        </div>
+
+        <div class="builder-actions">
+          <button type="button" class="btn btn-ghost" id="btn-undo-pt">1つ戻る</button>
+          <button type="button" class="btn btn-ghost" id="btn-clear-pt">やり直す</button>
+          <button type="button" class="btn btn-primary" id="btn-check-trace">この順で答え合わせ</button>
+        </div>
+      </div>
+
+      <!-- Multiple Choice UI -->
+      <div id="mc-area">
+        <div class="options-grid" id="options-grid"></div>
+      </div>
+
+      <!-- Hint Toggle & Box -->
+      <div style="margin-top: var(--space-sm);">
+        <button type="button" class="btn btn-yellow" id="btn-hint">
+          ヒントを見る
+        </button>
+      </div>
+      <div class="hint-box" id="hint-box" style="display:none; margin-top: var(--space-sm);"></div>
+
+      <!-- Feedback Box -->
+      <div class="feedback-box" id="feedback-box" style="display:none;" aria-live="polite">
+        <h3 class="feedback-head" id="feedback-head"></h3>
+        <p class="feedback-text" id="feedback-text"></p>
+        <div class="feedback-actions">
+          <button type="button" class="btn btn-blue" id="btn-next-q">
+            次の問題へ →
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-retry-q" style="display:none;">
+            もう一度考える
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Stage / All Complete Banner (shown when stage is cleared) -->
+  <section class="ink-block ink-block-yellow summary-banner" id="stage-summary-banner" style="display:none;" aria-live="polite">
+    <div>
+      <span class="stamp" id="summary-badge">STEP CLEAR</span>
+      <div style="font-family:var(--font-headline);font-weight:900;font-size:clamp(2rem,1.5rem + 2.5vw,3.2rem);line-height:1.1;color:var(--primary);text-shadow:var(--misregister);margin:var(--space-sm) 0;" aria-label="調布北高">調布北高</div>
+      <h2 class="summary-title" id="summary-title">このステップを全問クリアしました！</h2>
+      <p id="summary-body" style="margin:0;"></p>
+    </div>
+    <div>
+      <button type="button" class="btn btn-primary" id="btn-summary-next">
+        次のステップへ進む →
+      </button>
+    </div>
+  </section>
+
+  <!-- Quick Reference Cheat Sheet -->
+  <section class="ref-section" id="ref-section" aria-label="チェバとメネラウスの要点早見表">
+    <div class="section-head-row">
+      <h2 class="section-h2">重要ルール早見表</h2>
+      <span class="stamp-jp">迷ったときに確認しよう</span>
+    </div>
+
+    <div class="card-grid-2">
+      <article class="ink-block">
+        <h3 class="ref-card-title"><span class="stamp">CEVA</span> チェバの定理 ＝「共点」</h3>
+        <ul class="ref-list">
+          <li><strong>対象：</strong>三角形と<strong>1つの点O</strong>（3頂点から引いた3直線が1点Oで交わる）。</li>
+          <li><strong>拡張：</strong>点Oが<strong>三角形の外側</strong>にあり、辺の延長上で交わるときも成り立つ。</li>
+          <li><strong>式の作り方：</strong><span class="tag-vertex">頂点</span> → <span class="tag-div">分点</span> → <span class="tag-vertex">頂点</span> と三角形を1周して分数の積を「<span class="hl-yellow">= 1</span>」とおく。</li>
+          <li><strong>定理の逆：</strong>3点がすべて辺の内部（または1個が内部・2個が延長）にあり積が1なら、3直線は1点で交わる。</li>
+        </ul>
+      </article>
+
+      <article class="ink-block ink-block-blue">
+        <h3 class="ref-card-title"><span class="stamp">MENELAUS</span> メネラウスの定理 ＝「共線」</h3>
+        <ul class="ref-list">
+          <li><strong>対象：</strong>三角形と<strong>1本の直線ℓ</strong>（3辺またはその延長上の3点が一直線上に並ぶ）。</li>
+          <li><strong>拡張：</strong>直線ℓが<strong>三角形と交わらない</strong>（3点すべてが外分点になる）ときも成り立つ。</li>
+          <li><strong>式の作り方：</strong>チェバとまったく同じ！<span class="tag-vertex">頂点</span> → <span class="tag-div">分点</span> → <span class="tag-vertex">頂点</span> を交互にたどり、分数の積 ＝ 1。</li>
+          <li><strong>外分点の注意：</strong>辺ABのB側延長上にFがあるとき、点の並びは A–B–F なので <strong>AF = AB + BF</strong>（引き算と間違えない！）。</li>
+        </ul>
+      </article>
+    </div>
+
+    <footer class="sources-footer">
+      参考資料：予備校のノリで学ぶ「大学の数学・物理」（動画「チェバの定理とメネラウスの定理の本質」）／ 理系ラボ ／ 高校数学の美しい物語 ／ 数強塾
+    </footer>
+  </section>
+
+</div>
+
+<script>
+// =========================================================================
+// Geometry Helpers
+// =========================================================================
+function lineIntersect(p1, p2, p3, p4) {
+  const x1 = p1.x, y1 = p1.y, x2 = p2.x, y2 = p2.y;
+  const x3 = p3.x, y3 = p3.y, x4 = p4.x, y4 = p4.y;
+  const denom = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+  if (Math.abs(denom) < 1e-6) return { x: (x1 + x3) / 2, y: (y1 + y3) / 2 };
+  const px = ((x1 * y2 - y1 * x2) * (x3 - x4) - (x1 - x2) * (x3 * y4 - y3 * x4)) / denom;
+  const py = ((x1 * y2 - y1 * x2) * (y3 - y4) - (y1 - y2) * (x3 * y4 - y3 * x4)) / denom;
+  return { x: px, y: py };
+}
+
+function lerpPt(p1, p2, t) {
+  return { x: p1.x + (p2.x - p1.x) * t, y: p1.y + (p2.y - p1.y) * t };
+}
+
+function midPt(p1, p2) {
+  return { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+}
+
+function fracHTML(num, den) {
+  return `<span class="frac"><span class="frac-num">${num}</span><span class="frac-den">${den}</span></span>`;
+}
+
+// =========================================================================
+// Reusable Geometry Configurations (exact math coordinates in 420x310)
+// =========================================================================
+function makeCevaInternal(labels, ratios) {
+  const A = { x: 195, y: 44 }, B = { x: 65, y: 252 }, C = { x: 350, y: 252 };
+  const O = { x: 210, y: 178 };
+  const D = lineIntersect(A, O, B, C);
+  const E = lineIntersect(B, O, C, A);
+  const F = lineIntersect(C, O, A, B);
+  return {
+    kind: `ceva`,
+    pts: {
+      [labels.A]: { ...A, role: `vertex`, lx: 0, ly: -18 },
+      [labels.B]: { ...B, role: `vertex`, lx: -18, ly: 14 },
+      [labels.C]: { ...C, role: `vertex`, lx: 18, ly: 14 },
+      [labels.D]: { ...D, role: `div`, lx: 0, ly: 20 },
+      [labels.E]: { ...E, role: `div`, lx: 18, ly: -6 },
+      [labels.F]: { ...F, role: `div`, lx: -18, ly: -6 },
+      [labels.O]: { ...O, role: `center`, lx: 14, ly: 14 }
+    },
+    tri: [labels.A, labels.B, labels.C],
+    cevians: [[labels.A, labels.D], [labels.B, labels.E], [labels.C, labels.F]],
+    lines: [],
+    extensions: [],
+    ratios: ratios || []
+  };
+}
+
+function makeCevaWeighted(wA, wB, wC, ratios) {
+  const A = { x: 195, y: 44 }, B = { x: 65, y: 252 }, C = { x: 350, y: 252 };
+  const sum = wA + wB + wC;
+  const O = {
+    x: (wA * A.x + wB * B.x + wC * C.x) / sum,
+    y: (wA * A.y + wB * B.y + wC * C.y) / sum
+  };
+  const D = { x: (wB * B.x + wC * C.x) / (wB + wC), y: (wB * B.y + wC * C.y) / (wB + wC) };
+  const E = { x: (wC * C.x + wA * A.x) / (wC + wA), y: (wC * C.y + wA * A.y) / (wC + wA) };
+  const F = { x: (wA * A.x + wB * B.x) / (wA + wB), y: (wA * A.y + wB * B.y) / (wA + wB) };
+  return {
+    kind: `ceva`,
+    pts: {
+      A: { ...A, role: `vertex`, lx: 0, ly: -18 },
+      B: { ...B, role: `vertex`, lx: -18, ly: 14 },
+      C: { ...C, role: `vertex`, lx: 18, ly: 14 },
+      D: { ...D, role: `div`, lx: 0, ly: 20 },
+      E: { ...E, role: `div`, lx: 18, ly: -6 },
+      F: { ...F, role: `div`, lx: -18, ly: -6 },
+      O: { ...O, role: `center`, lx: 14, ly: 14 }
+    },
+    tri: [`A`, `B`, `C`],
+    cevians: [[`A`, `D`], [`B`, `E`], [`C`, `F`]],
+    lines: [],
+    extensions: [],
+    ratios: ratios || []
+  };
+}
+
+function makeCevaExternal() {
+  const A = { x: 160, y: 60 }, B = { x: 92, y: 205 }, C = { x: 228, y: 205 };
+  const O = { x: 328, y: 268 };
+  const D = lineIntersect(A, O, B, C);
+  const E = lineIntersect(B, O, C, A);
+  const F = lineIntersect(C, O, A, B);
+  return {
+    kind: `ceva`,
+    pts: {
+      A: { ...A, role: `vertex`, lx: -12, ly: -16 },
+      B: { ...B, role: `vertex`, lx: -18, ly: 10 },
+      C: { ...C, role: `vertex`, lx: -10, ly: -16 },
+      D: { ...D, role: `div`, lx: 12, ly: -14 },
+      E: { ...E, role: `div`, lx: -16, ly: 16 },
+      F: { ...F, role: `div`, lx: -18, ly: -8 },
+      O: { ...O, role: `center`, lx: 16, ly: 8 }
+    },
+    tri: [`A`, `B`, `C`],
+    cevians: [[`A`, `O`], [`B`, `O`], [`C`, `O`]],
+    lines: [],
+    extensions: [[`C`, `D`], [`C`, `E`]],
+    ratios: []
+  };
+}
+
+function makeMenelausFox(labels, ratios) {
+  const A = { x: 165, y: 50 }, B = { x: 65, y: 238 }, C = { x: 245, y: 238 };
+  const R = lerpPt(A, B, 0.45);
+  const Q = lerpPt(A, C, 0.70);
+  const P = lineIntersect(R, Q, B, C);
+  const L1 = lerpPt(R, P, -0.22);
+  const L2 = lerpPt(R, P, 1.12);
+  return {
+    kind: `menelaus`,
+    pts: {
+      [labels.A]: { ...A, role: `vertex`, lx: 0, ly: -18 },
+      [labels.B]: { ...B, role: `vertex`, lx: -18, ly: 14 },
+      [labels.C]: { ...C, role: `vertex`, lx: -8, ly: 20 },
+      [labels.P]: { ...P, role: `div`, lx: 14, ly: 18 },
+      [labels.Q]: { ...Q, role: `div`, lx: 16, ly: -12 },
+      [labels.R]: { ...R, role: `div`, lx: -18, ly: -8 }
+    },
+    tri: [labels.A, labels.B, labels.C],
+    cevians: [],
+    lines: [[L1, L2]],
+    extensions: [[labels.C, labels.P]],
+    ratios: ratios || []
+  };
+}
+
+function makeMenelausBExt(ratios) {
+  const A = { x: 160, y: 50 }, B = { x: 100, y: 175 }, C = { x: 325, y: 235 };
+  // F on AB extended past B with AB:BF = 3:2 => AF:FB = 5:2
+  const F = lerpPt(A, B, 5 / 3);
+  const D = lerpPt(B, C, 0.55);
+  const E = lineIntersect(F, D, A, C);
+  const L1 = lerpPt(F, E, -0.14);
+  const L2 = lerpPt(F, E, 1.15);
+  return {
+    kind: `menelaus`,
+    pts: {
+      A: { ...A, role: `vertex`, lx: 0, ly: -18 },
+      B: { ...B, role: `vertex`, lx: -18, ly: -6 },
+      C: { ...C, role: `vertex`, lx: 18, ly: 12 },
+      D: { ...D, role: `div`, lx: 6, ly: 20 },
+      E: { ...E, role: `div`, lx: 18, ly: -10 },
+      F: { ...F, role: `div`, lx: -18, ly: 14 }
+    },
+    tri: [`A`, `B`, `C`],
+    cevians: [],
+    lines: [[L1, L2]],
+    extensions: [[`B`, `F`]],
+    ratios: ratios || []
+  };
+}
+
+function makeMenelausExternal() {
+  const A = { x: 135, y: 42 }, B = { x: 85, y: 152 }, C = { x: 210, y: 152 };
+  const D = lerpPt(A, B, 1.8);
+  const E = { x: 365, y: 152 };
+  const F = lineIntersect(D, E, A, C);
+  const L1 = lerpPt(D, E, -0.08);
+  const L2 = lerpPt(D, E, 1.08);
+  return {
+    kind: `menelaus`,
+    pts: {
+      A: { ...A, role: `vertex`, lx: 0, ly: -16 },
+      B: { ...B, role: `vertex`, lx: -18, ly: -6 },
+      C: { ...C, role: `vertex`, lx: 12, ly: -14 },
+      D: { ...D, role: `div`, lx: -18, ly: 12 },
+      F: { ...F, role: `div`, lx: 14, ly: 18 },
+      E: { ...E, role: `div`, lx: 14, ly: 18 }
+    },
+    tri: [`A`, `B`, `C`],
+    cevians: [],
+    lines: [[L1, L2]],
+    extensions: [[`B`, `D`], [`C`, `E`], [`C`, `F`]],
+    ratios: []
+  };
+}
+
+function makeMenelausQ43() {
+  const A = { x: 90, y: 48 }, B = { x: 90, y: 240 }, C = { x: 180, y: 240 };
+  const D = midPt(A, B);
+  const E = { x: 360, y: 240 };
+  const F = lineIntersect(D, E, A, C);
+  const L1 = lerpPt(D, E, -0.10);
+  const L2 = lerpPt(D, E, 1.08);
+  return {
+    kind: `menelaus`,
+    pts: {
+      A: { ...A, role: `vertex`, lx: -16, ly: -12 },
+      B: { ...B, role: `vertex`, lx: -18, ly: 14 },
+      C: { ...C, role: `vertex`, lx: 0, ly: 20 },
+      D: { ...D, role: `div`, lx: -18, ly: 0 },
+      E: { ...E, role: `div`, lx: 16, ly: 16 },
+      F: { ...F, role: `div`, lx: 16, ly: -10 }
+    },
+    tri: [`A`, `B`, `C`],
+    cevians: [],
+    lines: [[L1, L2]],
+    extensions: [[`C`, `E`]],
+    ratios: [
+      { p1: `A`, p2: `D`, text: `1`, ox: -16, oy: 0 },
+      { p1: `D`, p2: `B`, text: `1`, ox: -16, oy: 0 },
+      { p1: `B`, p2: `C`, text: `1`, ox: 0, oy: 16 },
+      { p1: `C`, p2: `E`, text: `2`, ox: 0, oy: 16 }
+    ]
+  };
+}
+
+function makeComboQ44() {
+  const A = { x: 170, y: 42 }, B = { x: 65, y: 245 }, C = { x: 355, y: 245 };
+  const D = lerpPt(A, B, 3 / 5);
+  const E = lerpPt(A, C, 2 / 5);
+  const F = lerpPt(B, C, 4 / 13);
+  const O = lineIntersect(A, F, B, E);
+  return {
+    kind: `ceva`,
+    pts: {
+      A: { ...A, role: `vertex`, lx: 0, ly: -18 },
+      B: { ...B, role: `vertex`, lx: -18, ly: 14 },
+      C: { ...C, role: `vertex`, lx: 18, ly: 14 },
+      D: { ...D, role: `div`, lx: -18, ly: -6 },
+      E: { ...E, role: `div`, lx: 18, ly: -6 },
+      F: { ...F, role: `div`, lx: 0, ly: 20 },
+      O: { ...O, role: `center`, lx: 14, ly: 14 }
+    },
+    tri: [`A`, `B`, `C`],
+    cevians: [[`A`, `F`], [`B`, `E`], [`C`, `D`]],
+    lines: [],
+    extensions: [],
+    ratios: [
+      { p1: `A`, p2: `D`, text: `3`, ox: -16, oy: -4 },
+      { p1: `D`, p2: `B`, text: `2`, ox: -16, oy: 2 },
+      { p1: `A`, p2: `E`, text: `2`, ox: 16, oy: -4 },
+      { p1: `E`, p2: `C`, text: `3`, ox: 16, oy: 2 },
+      { p1: `B`, p2: `F`, text: `4`, ox: 0, oy: 17 },
+      { p1: `F`, p2: `C`, text: `9`, ox: 0, oy: 17 }
+    ]
+  };
+}
+
+function makeMenelausFinal() {
+  const A = { x: 90, y: 48 }, B = { x: 90, y: 240 }, C = { x: 180, y: 240 };
+  const D = lerpPt(A, B, 2 / 3);
+  const E = { x: 360, y: 240 };
+  const F = lineIntersect(D, E, A, C);
+  const L1 = lerpPt(D, E, -0.10);
+  const L2 = lerpPt(D, E, 1.08);
+  return {
+    kind: `menelaus`,
+    pts: {
+      A: { ...A, role: `vertex`, lx: -16, ly: -12 },
+      B: { ...B, role: `vertex`, lx: -18, ly: 14 },
+      C: { ...C, role: `vertex`, lx: 0, ly: 20 },
+      D: { ...D, role: `div`, lx: -18, ly: 0 },
+      E: { ...E, role: `div`, lx: 16, ly: 16 },
+      F: { ...F, role: `div`, lx: 16, ly: -10 }
+    },
+    tri: [`A`, `B`, `C`],
+    cevians: [],
+    lines: [[L1, L2]],
+    extensions: [[`C`, `E`]],
+    ratios: [
+      { p1: `A`, p2: `D`, text: `2`, ox: -16, oy: 0 },
+      { p1: `D`, p2: `B`, text: `1`, ox: -16, oy: 0 },
+      { p1: `B`, p2: `C`, text: `1`, ox: 0, oy: 16 },
+      { p1: `C`, p2: `E`, text: `2`, ox: 0, oy: 16 }
+    ]
+  };
+}
+
+// =========================================================================
+// Question Bank (4 Stages x 5 Questions = 20 Questions, 5 points each = 100 points)
+// =========================================================================
+const STAGES = [
+  {
+    id: 0,
+    label: `STEP 01`,
+    title: `定理の見分け方（共点 vs 共線）`,
+    questions: [
+      {
+        id: `s1q1`,
+        type: `mc`,
+        title: `この図形に使うのはどちらの定理？`,
+        prompt: `△ABCの内部に点Oがあり、各頂点から点Oを通るように引いた3本の直線 AD, BE, CF が辺と D, E, F で交わっています。`,
+        diagram: makeCevaInternal({ A: `A`, B: `B`, C: `C`, D: `D`, E: `E`, F: `F`, O: `O` }),
+        trace: [`A`, `F`, `B`, `D`, `C`, `E`, `A`],
+        options: [
+          { label: `チェバの定理（3直線が1点Oで交わる＝共点）`, correct: true },
+          { label: `メネラウスの定理（3点が1直線上にある＝共線）`, correct: false },
+          { label: `どちらも使えない（相似だけで解く）`, correct: false }
+        ],
+        hint: `「三角形と1つの点O」に注目！3本の線分が1つの点Oに集まっているか、1本の直線が三角形を横切っているかを見よう。`,
+        explanation: `正解は「チェバの定理」です。チェバの定理は「三角形と1つの点（共点）」に関する定理。頂点から引いた3直線 AD, BE, CF が1点Oで交わっているのが見分けるサインです。`
+      },
+      {
+        id: `s1q2`,
+        type: `mc`,
+        title: `キツネのような形の図形を見分けよう`,
+        prompt: `△ABCの辺 AB, AC および辺 BC の延長上を、1本の直線ℓが点 R, Q, P で横切っています。使う定理はどれ？`,
+        diagram: makeMenelausFox({ A: `A`, B: `B`, C: `C`, P: `P`, Q: `Q`, R: `R` }),
+        trace: [`A`, `R`, `B`, `P`, `C`, `Q`, `A`],
+        options: [
+          { label: `チェバの定理（共点）`, correct: false },
+          { label: `メネラウスの定理（3点 R, Q, P が一直線上＝共線）`, correct: true },
+          { label: `三平方の定理`, correct: false }
+        ],
+        hint: `点R・点Q・点P が1本の直線ℓの上に並んでいる（共線）点に注目しよう。`,
+        explanation: `正解は「メネラウスの定理」です。メネラウスの定理は「三角形と1本の直線（共線）」に関する定理。キツネの顔のように見える形が定番の目印です。`
+      },
+      {
+        id: `s1q3`,
+        type: `mc`,
+        title: `点Oが三角形の外側にあるときは？`,
+        prompt: `点Oは△ABCの外部にありますが、3直線 AO, BO, CO が各辺（またはその延長）と点 D, E, F で交わっています。どちらの定理が使える？`,
+        diagram: makeCevaExternal(),
+        trace: [`A`, `F`, `B`, `D`, `C`, `E`, `A`],
+        options: [
+          { label: `点Oが外にあるのでメネラウスの定理になる`, correct: false },
+          { label: `外にあっても3直線が1点Oで交わるので「チェバの定理」`, correct: true },
+          { label: `点Oが内部にないと定理は成り立たない`, correct: false }
+        ],
+        hint: `点Oが内側か外側かではなく、「3直線が1点で交わっている（共点）」か「3点が一直線上にある（共線）」かで判断しよう。`,
+        explanation: `正解は「チェバの定理」の拡張形！点Oが△ABCの外部にあっても、3直線 AO, BO, CO が1点Oで交わる（共点）関係は変わらないため、チェバの定理がそのまま成り立ちます。`
+      },
+      {
+        id: `s1q4`,
+        type: `mc`,
+        title: `直線が三角形を横切らないときは？`,
+        prompt: `直線ℓは△ABCの内部をまったく通らず、3辺 AB, BC, CA の延長とそれぞれ点 D, E, F で交わっています。使える定理は？`,
+        diagram: makeMenelausExternal(),
+        trace: [`A`, `D`, `B`, `E`, `C`, `F`, `A`],
+        options: [
+          { label: `三角形と交わらないため定理は使えない`, correct: false },
+          { label: `チェバの定理（共点）`, correct: false },
+          { label: `3点 D, E, F が1本の直線上にあるので「メネラウスの定理」`, correct: true }
+        ],
+        hint: `キツネの形に見えなくても、「三角形（ABC）」と「1本の直線（D, E, Fが共線）」の組み合わせであることに注目しよう！`,
+        explanation: `正解は「メネラウスの定理」の拡張形！直線ℓが三角形の辺と直接交わらなくても、3辺の延長上にできる3点 D, E, F が一直線上に並ぶ（共線）ため、メネラウスの定理が成り立ちます。`
+      },
+      {
+        id: `s1q5`,
+        type: `mc`,
+        title: `見分けの総仕上げ：1点だけ延長上にあるときは？`,
+        prompt: `△ABCの辺 BC 上に点 D、辺 CA 上に点 E、辺 AB の B 側の延長上に点 F があり、3点 D, E, F が1本の直線ℓ上に並んでいます。使う定理はどれ？`,
+        diagram: makeMenelausBExt([]),
+        trace: [`A`, `F`, `B`, `D`, `C`, `E`, `A`],
+        options: [
+          { label: `チェバの定理（3直線が1点で交わる＝共点）`, correct: false },
+          { label: `メネラウスの定理（3点 D, E, F が一直線上＝共線）`, correct: true },
+          { label: `1点だけ延長上にあるので、どちらの定理も使えない`, correct: false }
+        ],
+        hint: `点Fが辺の上ではなく延長上にあるかどうかではなく、「3点が1直線に並んでいる（共線）」か「3直線が1点に集まっている（共点）」かで判断しよう。`,
+        explanation: `正解は「メネラウスの定理」です。分点のうち1つ（または3つすべて）が辺の延長上にあっても、3点 D, E, F が一直線上に並ぶ（共線）関係があればメネラウスの定理が成り立ちます。チェバは「3直線が1点で交わる」ときだけです。`
+      }
+    ]
+  },
+  {
+    id: 1,
+    label: `STEP 02`,
+    title: `一周する比の作り方（頂点 → 分点 → 頂点）`,
+    questions: [
+      {
+        id: `s2q1`,
+        type: `trace`,
+        title: `一筆書きでチェバの式を作ろう`,
+        prompt: `点Aからスタートして反時計回りに「頂点 → 分点 → 頂点 → 分点 → 頂点 → 分点 → A」の順で点をタップし、左辺の積 ＝ 1 を完成させよう。`,
+        diagram: makeCevaInternal({ A: `A`, B: `B`, C: `C`, D: `D`, E: `E`, F: `F`, O: `O` }),
+        trace: [`A`, `F`, `B`, `D`, `C`, `E`, `A`],
+        validRoutes: [
+          [`A`, `F`, `B`, `D`, `C`, `E`, `A`],
+          [`A`, `E`, `C`, `D`, `B`, `F`, `A`]
+        ],
+        preferredRoute: [`A`, `F`, `B`, `D`, `C`, `E`, `A`],
+        hint: `スタートのA（頂点）の次は、辺AB上にある分点 F（青）へ！その次は頂点 B（ピンク）、分点 D（青）…と交互に進もう。`,
+        explanation: `「頂点(A) → 分点(F) → 頂点(B) → 分点(D) → 頂点(C) → 分点(E) → 頂点(A)」と交互に1周すると、(AF/FB) × (BD/DC) × (CE/EA) = 1 が自然に作れます！`
+      },
+      {
+        id: `s2q2`,
+        type: `trace`,
+        title: `メネラウスも「頂点 → 分点 → 頂点」で一筆書き！`,
+        prompt: `キツネ型の図でもやることは同じ！点Aからスタートして「頂点(A) → 分点(R) → 頂点(B) → … → A」と交互にタップして式を完成させよう。`,
+        diagram: makeMenelausFox({ A: `A`, B: `B`, C: `C`, P: `P`, Q: `Q`, R: `R` }),
+        trace: [`A`, `R`, `B`, `P`, `C`, `Q`, `A`],
+        validRoutes: [
+          [`A`, `R`, `B`, `P`, `C`, `Q`, `A`],
+          [`A`, `Q`, `C`, `P`, `B`, `R`, `A`]
+        ],
+        preferredRoute: [`A`, `R`, `B`, `P`, `C`, `Q`, `A`],
+        hint: `頂点 B まで来たら、次は辺BCの延長上にある「分点 P（青）」へ行き、そこから頂点 C（ピンク）へ戻って跳ねよう！`,
+        explanation: `メネラウスでも「頂点(A) → 分点(R) → 頂点(B) → 分点(P) → 頂点(C) → 分点(Q) → 頂点(A)」と交互にたどれば、(AR/RB) × (BP/PC) × (CQ/QA) = 1 がミスなく書けます。`
+      },
+      {
+        id: `s2q3`,
+        type: `mc`,
+        title: `記号が変わっても同じ向きに一周できる？`,
+        prompt: `分点の名前が P, Q, R に変わりました。Aから反時計回りに一周して式を作るとき、${fracHTML(`AR`, `RB`)} × ${fracHTML(`BP`, `PC`)} × [ ? ] ＝ 1 の [ ? ] に入るのはどれ？`,
+        diagram: makeCevaInternal({ A: `A`, B: `B`, C: `C`, D: `P`, E: `Q`, F: `R`, O: `O` }),
+        trace: [`A`, `R`, `B`, `P`, `C`, `Q`, `A`],
+        options: [
+          { html: fracHTML(`AQ`, `QC`), correct: false },
+          { html: fracHTML(`CQ`, `QA`), correct: true },
+          { html: fracHTML(`CO`, `OQ`), correct: false },
+          { html: fracHTML(`QC`, `AC`), correct: false }
+        ],
+        hint: `2つ目の分数が BP / PC なので、今「頂点 C」にいます。次は分点 Q を通って頂点 A へ戻ろう！`,
+        explanation: `正解は CQ / QA です。頂点 C から分点 Q を通り頂点 A へ戻る向きにそろえるのが鉄則。AQ / QC と逆向きにしてしまうと答えが変わってしまうので注意！`
+      },
+      {
+        id: `s2q4`,
+        type: `mc`,
+        title: `Bから時計回りに一周したらどうなる？`,
+        prompt: `点Aではなく「頂点 B」からスタートして、時計回りに1周（B → F → A → E → C → D → B）した式として正しいのはどれ？`,
+        diagram: makeCevaInternal({ A: `A`, B: `B`, C: `C`, D: `D`, E: `E`, F: `F`, O: `O` }),
+        trace: [`B`, `F`, `A`, `E`, `C`, `D`, `B`],
+        options: [
+          { html: `${fracHTML(`BF`, `FA`)} × ${fracHTML(`AE`, `EC`)} × ${fracHTML(`CD`, `DB`)} = 1`, correct: true },
+          { html: `${fracHTML(`BF`, `FA`)} × ${fracHTML(`CE`, `EA`)} × ${fracHTML(`CD`, `DB`)} = 1`, correct: false },
+          { html: `${fracHTML(`AF`, `FB`)} × ${fracHTML(`AE`, `EC`)} × ${fracHTML(`BD`, `DC`)} = 1`, correct: false }
+        ],
+        hint: `「B→F→A」「A→E→C」「C→D→B」の3つの区間に分けて、そのまま分子・分母に並べよう。`,
+        explanation: `正解は (BF/FA) × (AE/EC) × (CD/DB) = 1 です。どの頂点から始めても、時計回りでも反時計回りでも、交互に1周すれば必ず正しい等式になります！`
+      },
+      {
+        id: `s2q5`,
+        type: `trace`,
+        title: `Cからスタートして一周しよう`,
+        prompt: `今度は点Cからスタート！「頂点(C) → 分点 → 頂点 → 分点 → 頂点 → 分点 → C」の順に点をタップして、チェバの式を完成させよう。どちらの回り方でも正解です。`,
+        diagram: makeCevaInternal({ A: `A`, B: `B`, C: `C`, D: `D`, E: `E`, F: `F`, O: `O` }),
+        trace: [`C`, `E`, `A`, `F`, `B`, `D`, `C`],
+        validRoutes: [
+          [`C`, `E`, `A`, `F`, `B`, `D`, `C`],
+          [`C`, `D`, `B`, `F`, `A`, `E`, `C`]
+        ],
+        preferredRoute: [`C`, `E`, `A`, `F`, `B`, `D`, `C`],
+        hint: `スタートのC（頂点）の次は、辺CA上にある分点 E（青）か、辺BC上にある分点 D（青）のどちらかへ！そのあとは頂点・分点を交互にたどってCへ戻ろう。`,
+        explanation: `「頂点(C) → 分点(E) → 頂点(A) → 分点(F) → 頂点(B) → 分点(D) → 頂点(C)」と交互に1周すると、(CE/EA) × (AF/FB) × (BD/DC) = 1 が作れます。逆回り C → D → B → F → A → E → C でももちろん正解です！`
+      }
+    ]
+  },
+  {
+    id: `s3`,
+    label: `STEP 03`,
+    title: `外分点の比の取り方（キツネ型＆延長上の点）`,
+    questions: [
+      {
+        id: `s3q1`,
+        type: `trace`,
+        title: `Bから始めるキツネ型の一筆書き`,
+        prompt: `頂点 B からスタートして「頂点(B) → 分点(R) → 頂点(A) → … → B」の順にタップし、外分点 P での「戻って跳ねる」ルートを作ろう。`,
+        diagram: makeMenelausFox({ A: `A`, B: `B`, C: `C`, P: `P`, Q: `Q`, R: `R` }),
+        trace: [`B`, `R`, `A`, `Q`, `C`, `P`, `B`],
+        validRoutes: [
+          [`B`, `R`, `A`, `Q`, `C`, `P`, `B`],
+          [`B`, `P`, `C`, `Q`, `A`, `R`, `B`]
+        ],
+        preferredRoute: [`B`, `R`, `A`, `Q`, `C`, `P`, `B`],
+        hint: `B(頂点) → R(分点) → A(頂点) → Q(分点) → C(頂点) まで来たら、次は外分点 P(分点) に大きく寄ってから B(頂点) へ戻ります！`,
+        explanation: `B → R → A → Q → C → P → B で、(BR/RA) × (AQ/QC) × (CP/PB) = 1 が完成！最後の CP/PB が「外分点 P へ跳ねてから B へ戻る」動きです。`
+      },
+      {
+        id: `s3q2`,
+        type: `mc`,
+        title: `外分点での比：BC = 4, CP = 2 のとき BP / PC は？`,
+        prompt: `図のように、辺 BC の C 側の延長上に点 P があり、BC = 4, CP = 2 です。メネラウスの式で「頂点 B → 分点 P → 頂点 C」とたどるとき、${fracHTML(`BP`, `PC`)} の値はいくら？`,
+        diagram: makeMenelausFox({ A: `A`, B: `B`, C: `C`, P: `P`, Q: `Q`, R: `R` }, [
+          { p1: `B`, p2: `C`, text: `4`, ox: 0, oy: 16 },
+          { p1: `C`, p2: `P`, text: `2`, ox: 0, oy: 16 }
+        ]),
+        trace: [`A`, `R`, `B`, `P`, `C`, `Q`, `A`],
+        options: [
+          { label: `4 / 2 ＝ 2 （BC と CP をそのまま割る）`, correct: false },
+          { label: `6 / 2 ＝ 3 （BP = BC + CP = 6 を使う）`, correct: true },
+          { label: `2 / 6 ＝ 1 / 3`, correct: false },
+          { label: `2 / 4 ＝ 1 / 2`, correct: false }
+        ],
+        hint: `「BからPまで」の全体の長さ BP は、BC と CP を足した長さになっているよ！`,
+        explanation: `正解は 6/2 ＝ 3 です！点の並びが B–C–P なので、BP = BC + CP = 4 + 2 = 6。ついつい BC / CP = 4 / 2 としてしまうのが一番多いミスなので、図で線分の両端を確かめよう。`
+      },
+      {
+        id: `s3q3`,
+        type: `mc`,
+        title: `延長部分の長さを求める（引き算と足し算に注意）`,
+        prompt: `辺 AB を B 側へ延長した直線上に点 F があり、メネラウスの定理から ${fracHTML(`AF`, `FB`)} = ${fracHTML(`5`, `2`)} と分かりました。AB = 6 のとき、延長部分 BF の長さは？`,
+        diagram: makeMenelausBExt([
+          { p1: `A`, p2: `B`, text: `6`, ox: -16, oy: -4 },
+          { p1: `B`, p2: `F`, text: `x`, ox: -16, oy: 4 }
+        ]),
+        trace: [`A`, `F`, `B`, `D`, `C`, `E`, `A`],
+        options: [
+          { label: `BF = 4`, correct: true },
+          { label: `BF = 2.4 （6 × 2/5）`, correct: false },
+          { label: `BF = 15 （6 × 5/2）`, correct: false },
+          { label: `BF = 12/7`, correct: false }
+        ],
+        hint: `点の並びは A–B–F だから、AF = AB + BF = 6 + x！ これを (6 + x) / x = 5 / 2 に当てはめてみよう。`,
+        explanation: `正解は BF = 4 です。F は B 側の延長上にあるので、AF = AB + BF = 6 + x。よって (6 + x) / x = 5 / 2 → 2(6 + x) = 5x → 3x = 12 → x = 4 となります（AB : BF = 3 : 2 に注目してもすぐ求まります）。`
+      },
+      {
+        id: `s3q4`,
+        type: `mc`,
+        title: `3点すべてが外分点になるときの式`,
+        prompt: `直線ℓが△ABCと交わらず、辺 AB, BC, CA の延長とそれぞれ D, E, F で交わっています。頂点 A から始めて「A → D → B → E → C → F → A」とたどる正しい式はどれ？`,
+        diagram: makeMenelausExternal(),
+        trace: [`A`, `D`, `B`, `E`, `C`, `F`, `A`],
+        options: [
+          { html: `${fracHTML(`AD`, `DB`)} × ${fracHTML(`BE`, `EC`)} × ${fracHTML(`CF`, `FA`)} = 1`, correct: true },
+          { html: `${fracHTML(`AB`, `BD`)} × ${fracHTML(`BC`, `CE`)} × ${fracHTML(`CA`, `AF`)} = 1`, correct: false },
+          { html: `${fracHTML(`AD`, `DB`)} × ${fracHTML(`CE`, `EB`)} × ${fracHTML(`CF`, `FA`)} = 1`, correct: false }
+        ],
+        hint: `どの点も外分点ですが、ルールは変わりません。「頂点 → 分点 → 頂点」の2点をつなぐ線分をそのまま順番に書こう。`,
+        explanation: `正解は (AD/DB) × (BE/EC) × (CF/FA) = 1 です。すべて外分点でも「頂点(A)→分点(D)→頂点(B)」の規則を守れば、辺の長さ AB や BC そのものを誤って分子に入れてしまうミスを防げます！`
+      },
+      {
+        id: `s3q5`,
+        type: `mc`,
+        title: `仕上げ：頂点Cから外分点Pへ跳ねるときの比`,
+        prompt: `図のように、辺 BC の C 側の延長上に点 P があり、BC = 5, CP = 3 です。メネラウスの式で「頂点 C → 分点 P → 頂点 B」とたどるとき、${fracHTML(`CP`, `PB`)} の値はいくら？`,
+        diagram: makeMenelausFox({ A: `A`, B: `B`, C: `C`, P: `P`, Q: `Q`, R: `R` }, [
+          { p1: `B`, p2: `C`, text: `5`, ox: 0, oy: 16 },
+          { p1: `C`, p2: `P`, text: `3`, ox: 0, oy: 16 }
+        ]),
+        trace: [`A`, `R`, `B`, `P`, `C`, `Q`, `A`],
+        options: [
+          { label: `3 / 5 （CP と BC をそのまま割る）`, correct: false },
+          { label: `3 / 8 ＝ 3/8 （PB = BC + CP = 8 を使う）`, correct: true },
+          { label: `8 / 3 （分子と分母が逆）`, correct: false },
+          { label: `5 / 8 （BC / PB）`, correct: false }
+        ],
+        hint: `点の並びは B–C–P。「PからBまで」の全体の長さ PB は、BC と CP を足した長さだよ！`,
+        explanation: `正解は 3/8 です！点の並びが B–C–P なので、PB = BC + CP = 5 + 3 = 8。よって CP / PB = 3 / 8 となります。CP / BC = 3/5 としてしまうミスに注意しよう。`
+      }
+    ]
+  },
+  {
+    id: `s4`,
+    label: `STEP 04`,
+    title: `基本の比の計算＆合わせ技`,
+    questions: [
+      {
+        id: `s4q1`,
+        type: `mc`,
+        title: `チェバの定理で未知の比を求めよう`,
+        prompt: `△ABCにおいて、3直線 AD, BE, CF が1点Oで交わっています。AF : FB = 1 : 2、BD : DC = 3 : 2 のとき、CE : EA を求めよ。`,
+        diagram: makeCevaWeighted(4, 2, 3, [
+          { p1: `A`, p2: `F`, text: `1`, ox: -15, oy: -4 },
+          { p1: `F`, p2: `B`, text: `2`, ox: -15, oy: 2 },
+          { p1: `B`, p2: `D`, text: `3`, ox: 0, oy: 16 },
+          { p1: `D`, p2: `C`, text: `2`, ox: 0, oy: 16 }
+        ]),
+        trace: [`A`, `F`, `B`, `D`, `C`, `E`, `A`],
+        options: [
+          { label: `CE : EA = 3 : 4`, correct: false },
+          { label: `CE : EA = 4 : 3`, correct: true },
+          { label: `CE : EA = 2 : 3`, correct: false },
+          { label: `CE : EA = 1 : 3`, correct: false }
+        ],
+        hint: `A → F → B → D → C → E → A と1周して、(1/2) × (3/2) × (CE/EA) = 1 を解こう。`,
+        explanation: `チェバの定理より (AF/FB) × (BD/DC) × (CE/EA) = 1。数値を代入すると (1/2) × (3/2) × (CE/EA) = 1、すなわち (3/4) × (CE/EA) = 1 なので CE/EA = 4/3。よって CE : EA = 4 : 3 です。`
+      },
+      {
+        id: `s4q2`,
+        type: `mc`,
+        title: `比の向きをそろえて計算しよう`,
+        prompt: `△ABCで3直線 AD, BE, CF が1点Oで交わっています。AF : FB = 3 : 2、AE : EC = 4 : 1 のとき、BD : DC を求めよ。（CE : EA の向きに注意！）`,
+        diagram: makeCevaWeighted(2, 3, 8, [
+          { p1: `A`, p2: `F`, text: `3`, ox: -15, oy: -4 },
+          { p1: `F`, p2: `B`, text: `2`, ox: -15, oy: 2 },
+          { p1: `A`, p2: `E`, text: `4`, ox: 15, oy: -4 },
+          { p1: `E`, p2: `C`, text: `1`, ox: 15, oy: 2 }
+        ]),
+        trace: [`A`, `F`, `B`, `D`, `C`, `E`, `A`],
+        options: [
+          { label: `BD : DC = 8 : 3`, correct: true },
+          { label: `BD : DC = 1 : 6`, correct: false },
+          { label: `BD : DC = 3 : 8`, correct: false },
+          { label: `BD : DC = 2 : 3`, correct: false }
+        ],
+        hint: `一周する向きは C → E → A なので、AE : EC = 4 : 1 を「CE : EA = 1 : 4」に直してから代入しよう！`,
+        explanation: `正解は BD : DC = 8 : 3 です。AE : EC = 4 : 1 より CE / EA = 1 / 4。よって (3/2) × (BD/DC) × (1/4) = 1 → (3/8)(BD/DC) = 1 → BD/DC = 8/3。問題文の 4:1 をそのまま 4/1 としてしまうと 1:6 になるひっかけに注意！`
+      },
+      {
+        id: `s4q3`,
+        type: `mc`,
+        title: `メネラウスの定理で比を計算しよう`,
+        prompt: `図において、AD = DB（1 : 1）、Eは辺BCのC側延長上の点で BC : CE = 1 : 2 です。このとき、CF : FA を求めよ。`,
+        diagram: makeMenelausQ43(),
+        trace: [`A`, `D`, `B`, `E`, `C`, `F`, `A`],
+        options: [
+          { label: `CF : FA = 1 : 2`, correct: false },
+          { label: `CF : FA = 3 : 2`, correct: false },
+          { label: `CF : FA = 2 : 3`, correct: true },
+          { label: `CF : FA = 1 : 3`, correct: false }
+        ],
+        hint: `A → D → B → E → C → F → A とたどるとき、BE = BC + CE = 1 + 2 = 3 なので BE / EC = 3 / 2 になるよ！`,
+        explanation: `正解は CF : FA = 2 : 3 です。メネラウスの定理より (AD/DB) × (BE/EC) × (CF/FA) = 1。AD/DB = 1/1、BE/EC = (1+2)/2 = 3/2 なので 1 × (3/2) × (CF/FA) = 1 → CF/FA = 2/3。`
+      },
+      {
+        id: `s4q4`,
+        type: `mc`,
+        title: `チェバ＋メネラウスの合わせ技！`,
+        prompt: `△ABCで AD : DB = 3 : 2、AE : EC = 2 : 3 とします。チェバの定理から BF : FC = 4 : 9 と分かりました。次に「△ABF と直線 DC」にメネラウスの定理を使い、AO : OF を求めよ！`,
+        diagram: makeComboQ44(),
+        trace: [`A`, `D`, `B`, `C`, `F`, `O`, `A`],
+        options: [
+          { label: `AO : OF = 6 : 13`, correct: false },
+          { label: `AO : OF = 13 : 6`, correct: true },
+          { label: `AO : OF = 9 : 4`, correct: false },
+          { label: `AO : OF = 15 : 4`, correct: false }
+        ],
+        hint: `主役を「△ABF」に切り替えます！頂点は A, B, F、直線上にある分点は D, C, O。A → D → B → C → F → O → A と一周し、BC = BF + FC = 4 + 9 = 13 を使おう！`,
+        explanation: `正解は AO : OF = 13 : 6 です！△ABFと直線DCにメネラウスの定理を適用すると、(AD/DB) × (BC/CF) × (FO/OA) = 1。すなわち (3/2) × (13/9) × (FO/OA) = 1 → (13/6)(FO/OA) = 1 → FO/OA = 6/13。聞かれているのは「AO : OF」なので 13 : 6 になります！`
+      },
+      {
+        id: `s4q5`,
+        type: `mc`,
+        title: `最終問題：メネラウスで総仕上げ`,
+        prompt: `図において、AD : DB = 2 : 1、Eは辺BCのC側延長上の点で BC : CE = 1 : 2 です。直線 DE が辺 CA と点 F で交わるとき、CF : FA を求めよ。`,
+        diagram: makeMenelausFinal(),
+        trace: [`A`, `D`, `B`, `E`, `C`, `F`, `A`],
+        options: [
+          { label: `CF : FA = 3 : 1`, correct: false },
+          { label: `CF : FA = 1 : 3`, correct: true },
+          { label: `CF : FA = 1 : 2`, correct: false },
+          { label: `CF : FA = 2 : 3`, correct: false }
+        ],
+        hint: `A → D → B → E → C → F → A とたどろう。BE = BC + CE = 1 + 2 = 3 なので BE / EC = 3 / 2 になるよ！`,
+        explanation: `正解は CF : FA = 1 : 3 です。メネラウスの定理より (AD/DB) × (BE/EC) × (CF/FA) = 1。AD/DB = 2/1、BE/EC = (1+2)/2 = 3/2 なので 2 × (3/2) × (CF/FA) = 1 → 3 × (CF/FA) = 1 → CF/FA = 1/3。よって CF : FA = 1 : 3 です。全20問・100点満点の総仕上げ、お見事！`
+      }
+    ]
+  }
+];
+
+// =========================================================================
+// Application State
+// =========================================================================
+const appState = {
+  stageIdx: 0,
+  questionIdx: 0,
+  results: {},       // { [qId]: { status: 'correct'|'wrong', selectedIdx?: number, route?: string[] } }
+  hintOpen: false,
+  refOpen: true,
+  currentTrace: []   // For interactive route-builder
+};
+
+let traceAnimTimer = null;
+
+function getCurrentStage() {
+  return STAGES[appState.stageIdx] || STAGES[0];
+}
+
+function getCurrentQuestion() {
+  const st = getCurrentStage();
+  return st.questions[appState.questionIdx] || st.questions[0];
+}
+
+// =========================================================================
+// State (in-memory only for this session)
+// =========================================================================
+async function saveState() {
+  // Progress is kept in memory while the page is open.
+}
+
+async function loadState() {
+  // Start fresh on each open.
+}
+
+// =========================================================================
+// SVG Diagram Renderer
+// =========================================================================
+function createSvgEl(tag, attrs) {
+  const el = document.createElementNS(`http://www.w3.org/2000/svg`, tag);
+  for (const k of Object.keys(attrs)) {
+    el.setAttribute(k, String(attrs[k]));
+  }
+  return el;
+}
+
+function clearTraceAnimation() {
+  if (traceAnimTimer) {
+    clearInterval(traceAnimTimer);
+    traceAnimTimer = null;
+  }
+}
+
+function renderDiagram(q, traceOverride) {
+  const d = q.diagram;
+  const layerExt = document.getElementById(`svg-layer-ext`);
+  const layerLines = document.getElementById(`svg-layer-lines`);
+  const layerTrace = document.getElementById(`svg-layer-trace`);
+  const layerTri = document.getElementById(`svg-layer-tri`);
+  const layerRatios = document.getElementById(`svg-layer-ratios`);
+  const layerPoints = document.getElementById(`svg-layer-points`);
+
+  if (!layerExt || !layerLines || !layerTrace || !layerTri || !layerRatios || !layerPoints) return;
+
+  layerExt.innerHTML = ``;
+  layerLines.innerHTML = ``;
+  layerTrace.innerHTML = ``;
+  layerTri.innerHTML = ``;
+  layerRatios.innerHTML = ``;
+  layerPoints.innerHTML = ``;
+
+  // 1. Extensions (dashed)
+  for (const seg of d.extensions) {
+    const p1 = d.pts[seg[0]], p2 = d.pts[seg[1]];
+    if (p1 && p2) {
+      layerExt.appendChild(createSvgEl(`line`, {
+        x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, class: `svg-ext-edge`
+      }));
+    }
+  }
+
+  // 2. Cevians & Menelaus lines
+  for (const seg of d.cevians) {
+    const p1 = d.pts[seg[0]], p2 = d.pts[seg[1]];
+    if (p1 && p2) {
+      layerLines.appendChild(createSvgEl(`line`, {
+        x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, class: `svg-ceva-line`
+      }));
+    }
+  }
+  for (const ln of d.lines) {
+    layerLines.appendChild(createSvgEl(`line`, {
+      x1: ln[0].x, y1: ln[0].y, x2: ln[1].x, y2: ln[1].y, class: `svg-menelaus-line`
+    }));
+  }
+
+  // 3. Triangle edges
+  const [vA, vB, vC] = d.tri;
+  const pairs = [[vA, vB], [vB, vC], [vC, vA]];
+  for (const pr of pairs) {
+    const p1 = d.pts[pr[0]], p2 = d.pts[pr[1]];
+    if (p1 && p2) {
+      layerTri.appendChild(createSvgEl(`line`, {
+        x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, class: `svg-tri-edge`
+      }));
+    }
+  }
+
+  // 4. Ratio badges
+  for (const r of d.ratios) {
+    const p1 = d.pts[r.p1], p2 = d.pts[r.p2];
+    if (!p1 || !p2) continue;
+    const mx = (p1.x + p2.x) / 2 + (r.ox || 0);
+    const my = (p1.y + p2.y) / 2 + (r.oy || 0);
+    const pillW = Math.max(22, r.text.length * 10 + 10);
+    layerRatios.appendChild(createSvgEl(`rect`, {
+      x: mx - pillW / 2, y: my - 10, width: pillW, height: 20, rx: 4, class: `svg-ratio-badge`
+    }));
+    const txt = createSvgEl(`text`, {
+      x: mx, y: my + 4, 'text-anchor': `middle`, class: `svg-ratio-text`
+    });
+    txt.textContent = r.text;
+    layerRatios.appendChild(txt);
+  }
+
+  // 5. Trace overlay
+  const activeTrace = traceOverride || (q.type === `trace` ? appState.currentTrace : []);
+  if (activeTrace.length > 1) {
+    for (let i = 0; i < activeTrace.length - 1; i++) {
+      const p1 = d.pts[activeTrace[i]];
+      const p2 = d.pts[activeTrace[i + 1]];
+      if (!p1 || !p2) continue;
+      // Shorten endpoint slightly so arrowhead sits cleanly before the dot
+      const dx = p2.x - p1.x, dy = p2.y - p1.y;
+      const dist = Math.hypot(dx, dy);
+      const shrink = dist > 20 ? 11 : 0;
+      const ex = p2.x - (dx / dist) * shrink;
+      const ey = p2.y - (dy / dist) * shrink;
+      layerTrace.appendChild(createSvgEl(`line`, {
+        x1: p1.x, y1: p1.y, x2: ex, y2: ey,
+        class: `svg-trace-seg`,
+        'marker-end': `url(#trace-arrow-marker)`
+      }));
+    }
+  }
+
+  // 6. Points & labels
+  const isTraceMode = q.type === `trace` && !(appState.results[q.id] && appState.results[q.id].status === `correct`);
+  const lastClicked = activeTrace.length > 0 ? activeTrace[activeTrace.length - 1] : null;
+
+  for (const name of Object.keys(d.pts)) {
+    const pt = d.pts[name];
+    const g = createSvgEl(`g`, {});
+
+    if (name === lastClicked && activeTrace.length < 7) {
+      g.appendChild(createSvgEl(`circle`, {
+        cx: pt.x, cy: pt.y, r: 12, class: `svg-point-ring`
+      }));
+    }
+
+    if (pt.role === `vertex`) {
+      g.appendChild(createSvgEl(`circle`, {
+        cx: pt.x, cy: pt.y, r: 7, class: `svg-point-vertex`
+      }));
+    } else if (pt.role === `div`) {
+      g.appendChild(createSvgEl(`rect`, {
+        x: pt.x - 6, y: pt.y - 6, width: 12, height: 12,
+        transform: `rotate(45 ${pt.x} ${pt.y})`,
+        class: `svg-point-div`
+      }));
+    } else {
+      g.appendChild(createSvgEl(`circle`, {
+        cx: pt.x, cy: pt.y, r: 5.5, class: `svg-point-center`
+      }));
+    }
+
+    const tx = Math.max(18, Math.min(402, pt.x + pt.lx));
+    const ty = Math.max(20, Math.min(298, pt.y + pt.ly));
+    const labelClass = pt.role === `vertex` ? `svg-label-vertex` : (pt.role === `div` ? `svg-label-div` : `svg-label-center`);
+    const labelBg = createSvgEl(`rect`, {
+      x: tx - 9, y: ty - 12, width: 18, height: 17, rx: 3, class: `svg-label-bg`
+    });
+    const labelEl = createSvgEl(`text`, {
+      x: tx, y: ty + 1, 'text-anchor': `middle`, class: labelClass
+    });
+    labelEl.textContent = name;
+    g.appendChild(labelBg);
+    g.appendChild(labelEl);
+
+    if (isTraceMode && pt.role !== `center`) {
+      const hit = createSvgEl(`circle`, {
+        cx: pt.x, cy: pt.y, r: 22, class: `svg-point-hit`,
+        tabindex: `0`, role: `button`, 'aria-label': `点 ${name} を選ぶ`
+      });
+      hit.addEventListener(`click`, function() { addTracePoint(name); });
+      hit.addEventListener(`keydown`, function(ev) {
+        if (ev.key === `Enter` || ev.key === ` `) {
+          ev.preventDefault();
+          addTracePoint(name);
+        }
+      });
+      g.appendChild(hit);
+    }
+
+    layerPoints.appendChild(g);
+  }
+}
+
+function playTraceAnimation(q) {
+  clearTraceAnimation();
+  const route = q.preferredRoute || q.trace;
+  if (!route || route.length < 2) return;
+  let step = 2;
+  renderDiagram(q, route.slice(0, step));
+  traceAnimTimer = setInterval(function() {
+    step += 1;
+    if (step > route.length) {
+      clearTraceAnimation();
+      return;
+    }
+    renderDiagram(q, route.slice(0, step));
+  }, 360);
+}
+
+// =========================================================================
+// Main UI Rendering
+// =========================================================================
+function renderAll() {
+  clearTraceAnimation();
+  const st = getCurrentStage();
+  const q = getCurrentQuestion();
+  const res = appState.results[q.id];
+
+  // 1. Stage Cards
+  let totalCleared = 0;
+  for (let i = 0; i < STAGES.length; i++) {
+    const stage = STAGES[i];
+    let clearedInStage = 0;
+    for (const sq of stage.questions) {
+      if (appState.results[sq.id] && appState.results[sq.id].status === `correct`) {
+        clearedInStage += 1;
+        totalCleared += 1;
+      }
+    }
+    const card = document.getElementById(`stage-btn-${i}`);
+    const pill = document.getElementById(`stage-pill-${i}`);
+    if (card) {
+      card.classList.toggle(`is-active`, i === appState.stageIdx);
+      card.classList.toggle(`is-complete`, clearedInStage === stage.questions.length);
+    }
+    if (pill) {
+      pill.textContent = `${clearedInStage} / ${stage.questions.length}`;
+    }
+  }
+
+  const totalEl = document.getElementById(`total-cleared`);
+  if (totalEl) totalEl.textContent = `${totalCleared} / 20`;
+
+  const scoreEl = document.getElementById(`total-score`);
+  if (scoreEl) scoreEl.textContent = `${totalCleared * 5} / 100点`;
+
+  const stepLabelEl = document.getElementById(`current-step-label`);
+  if (stepLabelEl) stepLabelEl.textContent = st.label;
+
+  // 2. Question Dots
+  const dotsEl = document.getElementById(`q-dots-container`);
+  if (dotsEl) {
+    dotsEl.innerHTML = ``;
+    for (let i = 0; i < st.questions.length; i++) {
+      const sq = st.questions[i];
+      const sr = appState.results[sq.id];
+      const btn = document.createElement(`button`);
+      btn.type = `button`;
+      btn.className = `q-dot`;
+      if (i === appState.questionIdx) btn.classList.add(`is-current`);
+      if (sr && sr.status === `correct`) btn.classList.add(`is-correct`);
+      else if (sr && sr.status === `wrong`) btn.classList.add(`is-wrong`);
+      const mark = sr && sr.status === `correct` ? ` ✓` : (sr && sr.status === `wrong` ? ` !` : ``);
+      btn.textContent = `Q${i + 1}${mark}`;
+      btn.setAttribute(`aria-label`, `${st.label} 問題${i + 1}`);
+      btn.onclick = function() { selectQuestion(i); };
+      dotsEl.appendChild(btn);
+    }
+  }
+
+  // 3. Question Header & Prompt
+  const qIndexBadge = document.getElementById(`q-index-badge`);
+  if (qIndexBadge) qIndexBadge.textContent = `${st.label} · Q${appState.questionIdx + 1} / ${st.questions.length}`;
+
+  const qTypeBadge = document.getElementById(`q-type-badge`);
+  if (qTypeBadge) qTypeBadge.textContent = q.type === `trace` ? `一筆書きルート構築` : `選択問題`;
+
+  const diagBadge = document.getElementById(`diagram-mode-badge`);
+  if (diagBadge) diagBadge.textContent = q.diagram.kind === `ceva` ? `CEVA` : `MENELAUS`;
+
+  const qTitleEl = document.getElementById(`q-title`);
+  if (qTitleEl) qTitleEl.textContent = q.title;
+
+  const qPromptEl = document.getElementById(`q-prompt`);
+  if (qPromptEl) qPromptEl.innerHTML = q.prompt;
+
+  // 4. Builder vs MC UI
+  const builderArea = document.getElementById(`builder-area`);
+  const mcArea = document.getElementById(`mc-area`);
+  const replayBtn = document.getElementById(`btn-replay-trace`);
+  const traceCaption = document.getElementById(`trace-caption`);
+
+  if (q.type === `trace`) {
+    if (builderArea) builderArea.style.display = `block`;
+    if (mcArea) mcArea.style.display = `none`;
+
+    if (res && res.status === `correct`) {
+      appState.currentTrace = res.route ? res.route.slice() : (q.preferredRoute || q.trace).slice();
+    } else if (appState.currentTrace.length === 0) {
+      appState.currentTrace = [q.preferredRoute[0]];
+    }
+
+    renderBuilderUI(q, res);
+    renderDiagram(q);
+    if (traceCaption) {
+      traceCaption.textContent = (res && res.status === `correct`)
+        ? `クリア済み！下のボタンで一筆書きを再生できます`
+        : `図の点を直接タップしてもルートを作れます`;
+    }
+  } else {
+    if (builderArea) builderArea.style.display = `none`;
+    if (mcArea) mcArea.style.display = `block`;
+    renderMcUI(q, res);
+    if (res && res.status === `correct`) {
+      renderDiagram(q, q.trace);
+    } else {
+      renderDiagram(q);
+    }
+    if (traceCaption) {
+      traceCaption.textContent = (res && res.status === `correct`)
+        ? `ピンクの矢印が一筆書きのルートです`
+        : `図の形（共点か共線か・点の並び）を観察しよう`;
+    }
+  }
+
+  if (replayBtn) {
+    replayBtn.style.display = (res && res.status === `correct`) ? `inline-flex` : `none`;
+  }
+
+  // 5. Hint Box
+  const hintBox = document.getElementById(`hint-box`);
+  const hintBtn = document.getElementById(`btn-hint`);
+  if (hintBox && hintBtn) {
+    hintBox.style.display = appState.hintOpen ? `block` : `none`;
+    hintBox.textContent = q.hint;
+    hintBtn.textContent = appState.hintOpen ? `ヒントを隠す` : `ヒントを見る`;
+  }
+
+  // 6. Feedback Box
+  renderFeedback(q, res);
+
+  // 7. Stage Summary Banner
+  renderStageSummary(st);
+
+  // 8. Reference Drawer
+  const refSec = document.getElementById(`ref-section`);
+  const refBtn = document.getElementById(`btn-toggle-ref`);
+  if (refSec && refBtn) {
+    refSec.style.display = appState.refOpen ? `grid` : `none`;
+    refBtn.textContent = appState.refOpen ? `早見表を閉じる` : `早見表を見る`;
+  }
+}
+
+function renderBuilderUI(q, res) {
+  const eqBox = document.getElementById(`eq-box`);
+  const btnRow = document.getElementById(`point-btn-row`);
+  const isSolved = res && res.status === `correct`;
+  const tr = appState.currentTrace;
+
+  if (eqBox) {
+    const slotText = function(idx) {
+      const ch = tr[idx];
+      if (!ch) return `<span class="slot-empty">?</span>`;
+      const pt = q.diagram.pts[ch];
+      const cls = pt && pt.role === `vertex` ? `slot-vertex` : `slot-div`;
+      return `<span class="slot-filled ${cls}">${ch}</span>`;
+    };
+    const f1 = fracHTML(`${slotText(0)}${slotText(1)}`, `${slotText(1)}${slotText(2)}`);
+    const f2 = fracHTML(`${slotText(2)}${slotText(3)}`, `${slotText(3)}${slotText(4)}`);
+    const f3 = fracHTML(`${slotText(4)}${slotText(5)}`, `${slotText(5)}${slotText(6)}`);
+    eqBox.innerHTML = `${f1} <span>×</span> ${f2} <span>×</span> ${f3} <span>＝ 1</span>`;
+  }
+
+  if (btnRow) {
+    btnRow.innerHTML = ``;
+    const pts = q.diagram.pts;
+    for (const name of Object.keys(pts)) {
+      const pt = pts[name];
+      if (pt.role === `center`) continue;
+      const b = document.createElement(`button`);
+      b.type = `button`;
+      b.className = `pt-btn ${pt.role === `vertex` ? `is-vertex` : `is-div`}`;
+      b.disabled = isSolved || tr.length >= 7;
+      const roleLabel = pt.role === `vertex` ? `頂` : `分`;
+      b.innerHTML = `<span>${name}</span><span class="pt-type-chip">${roleLabel}</span>`;
+      b.onclick = function() { addTracePoint(name); };
+      btnRow.appendChild(b);
+    }
+  }
+
+  const undoBtn = document.getElementById(`btn-undo-pt`);
+  const clearBtn = document.getElementById(`btn-clear-pt`);
+  const checkBtn = document.getElementById(`btn-check-trace`);
+  if (undoBtn) undoBtn.disabled = isSolved || tr.length <= 1;
+  if (clearBtn) clearBtn.disabled = isSolved || tr.length <= 1;
+  if (checkBtn) checkBtn.disabled = isSolved || tr.length < 7;
+}
+
+function renderMcUI(q, res) {
+  const grid = document.getElementById(`options-grid`);
+  if (!grid) return;
+  grid.innerHTML = ``;
+
+  const useTwoCol = q.options.every(function(opt) {
+    return opt.label ? opt.label.length <= 18 : true;
+  });
+  grid.classList.toggle(`two-col`, useTwoCol);
+
+  const isSolved = res && res.status === `correct`;
+  const letters = [`A`, `B`, `C`, `D`];
+
+  for (let i = 0; i < q.options.length; i++) {
+    const opt = q.options[i];
+    const btn = document.createElement(`button`);
+    btn.type = `button`;
+    btn.className = `option-btn`;
+
+    if (res && res.selectedIdx === i) {
+      btn.classList.add(opt.correct ? `is-correct` : `is-wrong`);
+    } else if (isSolved && opt.correct) {
+      btn.classList.add(`is-correct`);
+    }
+    btn.disabled = isSolved;
+
+    const keySpan = document.createElement(`span`);
+    keySpan.className = `option-key`;
+    keySpan.textContent = letters[i] || String(i + 1);
+
+    const bodySpan = document.createElement(`span`);
+    bodySpan.className = `option-body`;
+    if (opt.html) {
+      bodySpan.innerHTML = opt.html;
+    } else {
+      bodySpan.textContent = opt.label;
+    }
+
+    btn.appendChild(keySpan);
+    btn.appendChild(bodySpan);
+    btn.onclick = function() { selectMcOption(i); };
+    grid.appendChild(btn);
+  }
+}
+
+function renderFeedback(q, res) {
+  const box = document.getElementById(`feedback-box`);
+  const head = document.getElementById(`feedback-head`);
+  const text = document.getElementById(`feedback-text`);
+  const nextBtn = document.getElementById(`btn-next-q`);
+  const retryBtn = document.getElementById(`btn-retry-q`);
+  if (!box || !head || !text || !nextBtn || !retryBtn) return;
+
+  if (!res) {
+    box.style.display = `none`;
+    return;
+  }
+
+  box.style.display = `block`;
+  box.classList.remove(`is-correct`, `is-wrong`);
+
+  if (res.status === `correct`) {
+    box.classList.add(`is-correct`);
+    head.textContent = `正解！（+5点）`;
+    text.textContent = q.explanation;
+    const isLastInAll = appState.stageIdx === STAGES.length - 1 && appState.questionIdx === getCurrentStage().questions.length - 1;
+    nextBtn.style.display = isLastInAll ? `none` : `inline-flex`;
+    nextBtn.textContent = appState.questionIdx < getCurrentStage().questions.length - 1
+      ? `次の問題へ →`
+      : `次のステップへ →`;
+    retryBtn.style.display = `none`;
+  } else {
+    box.classList.add(`is-wrong`);
+    head.textContent = `おしい！もう一度確認しよう`;
+    text.textContent = res.customMsg || `ヒントや図の「頂点（ピンク）と分点（青）」の配置を見直して、別の選択肢やルートを試してみよう。`;
+    nextBtn.style.display = `none`;
+    retryBtn.style.display = q.type === `trace` ? `inline-flex` : `none`;
+  }
+}
+
+function renderStageSummary(st) {
+  const banner = document.getElementById(`stage-summary-banner`);
+  const badge = document.getElementById(`summary-badge`);
+  const title = document.getElementById(`summary-title`);
+  const body = document.getElementById(`summary-body`);
+  const nextBtn = document.getElementById(`btn-summary-next`);
+  if (!banner || !badge || !title || !body || !nextBtn) return;
+
+  const allStageCleared = st.questions.every(function(sq) {
+    return appState.results[sq.id] && appState.results[sq.id].status === `correct`;
+  });
+
+  if (!allStageCleared) {
+    banner.style.display = `none`;
+    return;
+  }
+
+  banner.style.display = `grid`;
+  const all20Cleared = STAGES.every(function(stage) {
+    return stage.questions.every(function(sq) {
+      return appState.results[sq.id] && appState.results[sq.id].status === `correct`;
+    });
+  });
+
+  if (all20Cleared) {
+    badge.textContent = `ALL MASTERED · 100点満点`;
+    title.textContent = `全4ステップ（20問）完全制覇！100点満点！`;
+    body.textContent = `調布北高、完全制覇おめでとう！見分け方・一筆書き・外分点・基本計算すべてをクリアして100点満点です。図が変わっても「頂点 → 分点 → 頂点」でいつでも式が作れます。`;
+    nextBtn.style.display = `none`;
+  } else if (appState.stageIdx < STAGES.length - 1) {
+    badge.textContent = `${st.label} CLEAR`;
+    title.textContent = `${st.label}「${st.title}」クリア！`;
+    body.textContent = `このステップの5問をすべてマスターしました（25点獲得）。次のステップへ進みましょう。`;
+    nextBtn.style.display = `inline-flex`;
+  } else {
+    badge.textContent = `${st.label} CLEAR`;
+    title.textContent = `${st.label} クリア！`;
+    body.textContent = `まだクリアしていない前のステップがあれば、上のステップカードから挑戦して全問制覇を目指そう。`;
+    nextBtn.style.display = `none`;
+  }
+}
+
+// =========================================================================
+// Interaction Handlers (Hoisted function declarations)
+// =========================================================================
+function selectStage(idx) {
+  if (idx < 0 || idx >= STAGES.length) return;
+  appState.stageIdx = idx;
+  appState.questionIdx = 0;
+  appState.hintOpen = false;
+  appState.currentTrace = [];
+  saveState();
+  renderAll();
+}
+
+function selectQuestion(qIdx) {
+  const st = getCurrentStage();
+  if (qIdx < 0 || qIdx >= st.questions.length) return;
+  appState.questionIdx = qIdx;
+  appState.hintOpen = false;
+  appState.currentTrace = [];
+  saveState();
+  renderAll();
+}
+
+function selectMcOption(optIdx) {
+  const q = getCurrentQuestion();
+  const opt = q.options[optIdx];
+  if (!opt) return;
+
+  if (opt.correct) {
+    appState.results[q.id] = { status: `correct`, selectedIdx: optIdx };
+    saveState();
+    renderAll();
+    playTraceAnimation(q);
+  } else {
+    appState.results[q.id] = { status: `wrong`, selectedIdx: optIdx };
+    saveState();
+    renderAll();
+  }
+}
+
+function addTracePoint(name) {
+  const q = getCurrentQuestion();
+  if (q.type !== `trace`) return;
+  const res = appState.results[q.id];
+  if (res && res.status === `correct`) return;
+
+  const tr = appState.currentTrace;
+  if (tr.length >= 7) return;
+
+  const prevName = tr[tr.length - 1];
+  const prevPt = q.diagram.pts[prevName];
+  const nextPt = q.diagram.pts[name];
+  if (!prevPt || !nextPt) return;
+
+  if (prevName === name) {
+    appState.results[q.id] = {
+      status: `wrong`,
+      customMsg: `同じ点 ${name} を連続では選べません。次の点を選ぼう！`
+    };
+    renderAll();
+    return;
+  }
+
+  // Enforce alternating vertex -> div -> vertex feedback immediately!
+  if (prevPt.role === nextPt.role) {
+    const msg = prevPt.role === `vertex`
+      ? `「頂点(${prevName})」の次は必ず「分点（青い点）」を通ります！頂点どうしを直接つなぐと一筆書きができません。`
+      : `「分点(${prevName})」の次は必ず「頂点（ピンクの点）」へ進みます！`;
+    appState.results[q.id] = { status: `wrong`, customMsg: msg };
+    renderAll();
+    return;
+  }
+
+  // Clear previous wrong warning when making a valid step
+  if (appState.results[q.id] && appState.results[q.id].status === `wrong`) {
+    delete appState.results[q.id];
+  }
+
+  tr.push(name);
+  renderAll();
+}
+
+function undoTracePoint() {
+  const q = getCurrentQuestion();
+  if (appState.currentTrace.length > 1) {
+    appState.currentTrace.pop();
+    if (appState.results[q.id] && appState.results[q.id].status === `wrong`) {
+      delete appState.results[q.id];
+    }
+    renderAll();
+  }
+}
+
+function clearTracePoints() {
+  const q = getCurrentQuestion();
+  appState.currentTrace = q.preferredRoute ? [q.preferredRoute[0]] : [];
+  if (appState.results[q.id] && appState.results[q.id].status === `wrong`) {
+    delete appState.results[q.id];
+  }
+  renderAll();
+}
+
+function checkTraceAnswer() {
+  const q = getCurrentQuestion();
+  const tr = appState.currentTrace;
+  if (tr.length < 7) return;
+
+  const joined = tr.join(`-`);
+  const isMatch = q.validRoutes.some(function(r) { return r.join(`-`) === joined; });
+
+  if (isMatch) {
+    appState.results[q.id] = { status: `correct`, route: tr.slice() };
+    saveState();
+    renderAll();
+    playTraceAnimation(q);
+  } else {
+    let reason = `一周のルートがずれています。最後はスタートした点 ${tr[0]} に戻って、同じ頂点・分点を2回通らないようにしよう！`;
+    if (tr[6] !== tr[0]) {
+      reason = `最後はスタートした点 ${tr[0]} に戻って1周を閉じる必要があります！今は ${tr[6]} で終わっているよ。`;
+    } else {
+      const midPts = tr.slice(1, 6);
+      const uniqueMid = new Set(midPts);
+      if (uniqueMid.size < 5) {
+        reason = `同じ点を途中で2回通っています。三角形のすべての頂点と3つの分点を1回ずつ通って ${tr[0]} に戻ろう！`;
+      }
+    }
+    appState.results[q.id] = { status: `wrong`, customMsg: reason };
+    saveState();
+    renderAll();
+  }
+}
+
+function retryCurrentQuestion() {
+  const q = getCurrentQuestion();
+  delete appState.results[q.id];
+  if (q.type === `trace`) {
+    appState.currentTrace = q.preferredRoute ? [q.preferredRoute[0]] : [];
+  }
+  renderAll();
+}
+
+function replayCurrentTrace() {
+  const q = getCurrentQuestion();
+  playTraceAnimation(q);
+}
+
+function toggleHint() {
+  appState.hintOpen = !appState.hintOpen;
+  renderAll();
+}
+
+function goToNextQuestion() {
+  const st = getCurrentStage();
+  if (appState.questionIdx < st.questions.length - 1) {
+    selectQuestion(appState.questionIdx + 1);
+  } else if (appState.stageIdx < STAGES.length - 1) {
+    selectStage(appState.stageIdx + 1);
+  }
+}
+
+function goToNextStage() {
+  if (appState.stageIdx < STAGES.length - 1) {
+    selectStage(appState.stageIdx + 1);
+  }
+}
+
+function toggleReferenceSection() {
+  appState.refOpen = !appState.refOpen;
+  saveState();
+  renderAll();
+  if (appState.refOpen) {
+    const refSec = document.getElementById(`ref-section`);
+    if (refSec) refSec.scrollIntoView({ behavior: `smooth`, block: `start` });
+  }
+}
+
+function handleResetClick(btn) {
+  if (!btn) return;
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = `もう一度押して確定`;
+    setTimeout(function() {
+      if (btn.dataset.armed === `true`) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `進捗をリセット`;
+      }
+    }, 3500);
+    return;
+  }
+  btn.dataset.armed = `false`;
+  btn.textContent = `進捗をリセット`;
+  appState.results = {};
+  appState.stageIdx = 0;
+  appState.questionIdx = 0;
+  appState.hintOpen = false;
+  appState.currentTrace = [];
+  saveState();
+  renderAll();
+}
+
+// =========================================================================
+// Static Control Bindings
+// (Wired with addEventListener instead of inline onclick attributes, which
+//  the sandboxed viewing frame can silently refuse to run.)
+// =========================================================================
+function bindStaticControls() {
+  const bind = function(id, handler) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener(`click`, handler);
+  };
+
+  for (let i = 0; i < STAGES.length; i++) {
+    (function(stageIdx) {
+      bind(`stage-btn-${stageIdx}`, function() { selectStage(stageIdx); });
+    })(i);
+  }
+
+  bind(`btn-toggle-ref`, function() { toggleReferenceSection(); });
+  bind(`btn-reset`, function() { handleResetClick(this); });
+  bind(`btn-replay-trace`, function() { replayCurrentTrace(); });
+  bind(`btn-undo-pt`, function() { undoTracePoint(); });
+  bind(`btn-clear-pt`, function() { clearTracePoints(); });
+  bind(`btn-check-trace`, function() { checkTraceAnswer(); });
+  bind(`btn-hint`, function() { toggleHint(); });
+  bind(`btn-next-q`, function() { goToNextQuestion(); });
+  bind(`btn-retry-q`, function() { retryCurrentQuestion(); });
+  bind(`btn-summary-next`, function() { goToNextStage(); });
+}
+
+// =========================================================================
+// Initialization
+// =========================================================================
+async function initApp() {
+  bindStaticControls();
+  await loadState();
+  renderAll();
+}
+
+initApp();
+</script>
+</body>
+</html>
