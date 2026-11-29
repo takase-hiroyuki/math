@@ -304,7 +304,7 @@ table.seq td.cur{background:var(--amber-soft);font-weight:900}
 
     <div class="mode-box">
       <h2>ステップ3｜さあ、ドリルに挑戦</h2>
-      <p>ステップ1・2で確かめた増え方を使って解きます。1問5点・全20問で100点満点、答えるとすぐ解説が出ます。ヒントを見ても減点はありません。</p>
+      <p>ステップ1・2で確かめた増え方を使って解きます。1問5点・全20問で100点満点、答えるとすぐ解説が出ます。ヒントを見ても減点はありません。選択肢の並びは、始めるたび（もう一度挑戦するときも）シャッフルされます。問題の順番は学習の流れに合わせて固定です。</p>
       <div class="mode-btns">
         <button class="btn btn-main" data-start="all">ぜんぶ解く（20問・100点）</button>
         <button class="btn btn-sub" data-start="region">テーマ1　領域だけ（6問）</button>
@@ -596,9 +596,42 @@ function show(scr){
   scr.classList.remove("hidden");
   window.scrollTo(0,0);
 }
+function shuffleInPlace(arr){
+  for(var i=arr.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1));
+    var tmp=arr[i]; arr[i]=arr[j]; arr[j]=tmp;
+  }
+  return arr;
+}
+/* Return a copy of q with its choices shuffled. All parallel arrays
+   (choices / texSrc / choiceTex / choiceAlt) are remapped with the
+   same permutation so a formula choice keeps its TeX source, image
+   key and alt text, and `answer` is remapped to the new position of
+   the originally-correct choice. Question order itself is NOT
+   shuffled: within each theme the questions build up step by step
+   (count small cases first, then the recurrence), so that learning
+   order is kept and only the choice positions change each run. */
+function shuffledQuestion(q){
+  var order=q.choices.map(function(_,i){return i;});
+  shuffleInPlace(order);
+  var tries=0;
+  while(order.length>1 && order.every(function(v,i){return v===i;}) && tries<10){
+    shuffleInPlace(order); tries++;
+  }
+  var copy={};
+  for(var k in q){ if(Object.prototype.hasOwnProperty.call(q,k)) copy[k]=q[k]; }
+  function remap(arr){ if(!arr) return arr; return order.map(function(oldIdx){return arr[oldIdx];}); }
+  copy.choices=remap(q.choices);
+  if(q.texSrc) copy.texSrc=remap(q.texSrc);
+  if(q.choiceTex) copy.choiceTex=remap(q.choiceTex);
+  if(q.choiceAlt) copy.choiceAlt=remap(q.choiceAlt);
+  copy.answer=order.indexOf(q.answer);
+  return copy;
+}
 function startQuiz(m){
   mode=m;
-  queue = (m==="all") ? QUESTIONS.slice() : QUESTIONS.filter(function(q){return q.theme===m;});
+  var base = (m==="all") ? QUESTIONS.slice() : QUESTIONS.filter(function(q){return q.theme===m;});
+  queue = base.map(shuffledQuestion);
   idx=0; score=0; results=[];
   document.getElementById("modeText").textContent=MODE_NAMES[m];
   show(quizScr);

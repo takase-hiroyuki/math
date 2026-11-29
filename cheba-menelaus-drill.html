@@ -1988,7 +1988,8 @@ const appState = {
   results: {},       // { [qId]: { status: 'correct'|'wrong', selectedIdx?: number, route?: string[] } }
   hintOpen: false,
   refOpen: true,
-  currentTrace: []   // For interactive route-builder
+  currentTrace: [],  // For interactive route-builder
+  optionOrders: {}   // { [qId]: number[] } 表示順に並べた元の選択肢インデックス（セッションごとにシャッフル）
 };
 
 let traceAnimTimer = null;
@@ -2000,6 +2001,45 @@ function getCurrentStage() {
 function getCurrentQuestion() {
   const st = getCurrentStage();
   return st.questions[appState.questionIdx] || st.questions[0];
+}
+
+// =========================================================================
+// Choice Shuffling (選択問題の選択肢だけをシャッフル)
+// ステップ順・問題順・一筆書き問題は学習順を守るため固定のまま。
+// 選択肢の並びはページを開くたび（とリセット時）にシャッフルし、
+// そのセッション中は同じ問題に戻っても並びが変わらないよう保持する。
+// 正解判定は選択肢オブジェクトの correct フラグで行うので、
+// 並び替えによって正解位置の偏り（例：Dが正解の問題がない）も解消される。
+// =========================================================================
+function shuffledIndices(length) {
+  const arr = [];
+  for (let i = 0; i < length; i++) arr.push(i);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+  return arr;
+}
+
+function buildOptionOrders() {
+  const orders = {};
+  for (const stage of STAGES) {
+    for (const q of stage.questions) {
+      if (q.type === `mc` && q.options && q.options.length > 1) {
+        orders[q.id] = shuffledIndices(q.options.length);
+      }
+    }
+  }
+  appState.optionOrders = orders;
+}
+
+function getOptionOrder(q) {
+  if (!appState.optionOrders[q.id]) {
+    appState.optionOrders[q.id] = shuffledIndices(q.options.length);
+  }
+  return appState.optionOrders[q.id];
 }
 
 // =========================================================================
@@ -2403,14 +2443,17 @@ function renderMcUI(q, res) {
 
   const isSolved = res && res.status === `correct`;
   const letters = [`A`, `B`, `C`, `D`];
+  // selectedIdx は「元の選択肢インデックス」で保持する（表示順ではない）
+  const order = getOptionOrder(q);
 
-  for (let i = 0; i < q.options.length; i++) {
-    const opt = q.options[i];
+  for (let displayIdx = 0; displayIdx < order.length; displayIdx++) {
+    const origIdx = order[displayIdx];
+    const opt = q.options[origIdx];
     const btn = document.createElement(`button`);
     btn.type = `button`;
     btn.className = `option-btn`;
 
-    if (res && res.selectedIdx === i) {
+    if (res && res.selectedIdx === origIdx) {
       btn.classList.add(opt.correct ? `is-correct` : `is-wrong`);
     } else if (isSolved && opt.correct) {
       btn.classList.add(`is-correct`);
@@ -2419,7 +2462,7 @@ function renderMcUI(q, res) {
 
     const keySpan = document.createElement(`span`);
     keySpan.className = `option-key`;
-    keySpan.textContent = letters[i] || String(i + 1);
+    keySpan.textContent = letters[displayIdx] || String(displayIdx + 1);
 
     const bodySpan = document.createElement(`span`);
     bodySpan.className = `option-body`;
@@ -2431,7 +2474,9 @@ function renderMcUI(q, res) {
 
     btn.appendChild(keySpan);
     btn.appendChild(bodySpan);
-    btn.onclick = function() { selectMcOption(i); };
+    (function(idx) {
+      btn.onclick = function() { selectMcOption(idx); };
+    })(origIdx);
     grid.appendChild(btn);
   }
 }
@@ -2709,6 +2754,7 @@ function handleResetClick(btn) {
   appState.questionIdx = 0;
   appState.hintOpen = false;
   appState.currentTrace = [];
+  buildOptionOrders();
   saveState();
   renderAll();
 }
@@ -2748,6 +2794,7 @@ function bindStaticControls() {
 async function initApp() {
   bindStaticControls();
   await loadState();
+  buildOptionOrders();
   renderAll();
 }
 
