@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <style>
 :root{
   --bg:#eef5f3; --surface:#ffffff; --surface2:#e3efec; --ink:#1c2b33; --muted:#52666e;
@@ -128,10 +129,15 @@ table.seq td.cur{background:var(--amber-soft);font-weight:900}
 .choice.wrong{background:var(--ng-bg);border-color:var(--ng);color:var(--ng)}
 .choice:disabled{cursor:default;opacity:1}
 .choice.dim{opacity:.45}
-/* Formula choices are typeset as HTML text (stacked CSS fractions), not
-   images: dynamically inserted lazy <img> buttons silently rendered blank
-   in some browsers/webviews, leaving the choices empty. Text always shows. */
+/* Formula choices are typeset with real TeX (KaTeX), not images:
+   dynamically inserted lazy <img> buttons silently rendered blank
+   in some browsers/webviews, leaving the choices empty. If the KaTeX
+   library itself cannot load, the buttons fall back to HTML text
+   (stacked CSS fractions) so a formula always shows. */
 .choice.has-formula{display:flex;align-items:center;justify-content:center;min-height:78px;padding:10px 14px;font-size:19px;line-height:1.35}
+.choice .katex{font-size:1.18em}
+.choice .katex-display{margin:0}
+.verdict .katex,.review-item .katex{font-size:1.08em}
 .choice sub{font-size:.64em}
 .fx{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.12;font-size:.8em;font-weight:900;text-align:center}
 .fx .fx-n{padding:0 5px 1px;border-bottom:2.5px solid currentColor}
@@ -368,6 +374,7 @@ table.seq td.cur{background:var(--amber-soft);font-weight:900}
   <p class="foot">漸化式の応用ドリル ― 領域・交点・確率（サイコロ／コイン／くじ引き）</p>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script>
 (function(){
 "use strict";
@@ -403,6 +410,7 @@ var QUESTIONS = [
   q:"【漸化式を選ぶ問題】直線 n 本のときの領域の数 a<sub>n</sub> の漸化式として、正しいものはどれですか。",
   choices:["a<sub>n</sub> ＝ a<sub>n−1</sub> ＋ n","a<sub>n</sub> ＝ a<sub>n−1</sub> ＋ (n−1)","a<sub>n</sub> ＝ a<sub>n−1</sub> × n","a<sub>n</sub> ＝ a<sub>n−1</sub> ＋ 1"], answer:0,
   choiceTex:["regf-0","regf-1","regf-2","regf-3"],
+  texSrc:["a_n = a_{n-1} + n","a_n = a_{n-1} + (n-1)","a_n = a_{n-1} \\times n","a_n = a_{n-1} + 1"],
   choiceAlt:["a_n = a_{n-1} + n","a_n = a_{n-1} + (n-1)","a_n = a_{n-1} × n","a_n = a_{n-1} + 1"],
   hint:"n 本目の直線を引くと、領域は n 個増えるのでした。",
   exp:"n 本目で領域は n 個増えるので、漸化式は <strong>a<sub>n</sub> ＝ a<sub>n−1</sub> ＋ n</strong> です。＋(n−1) のほうは交点の漸化式と混同しやすいので注意。"},
@@ -437,6 +445,7 @@ var QUESTIONS = [
   q:"【漸化式を選ぶ問題】直線 n 本のときの交点の総数 b<sub>n</sub> の漸化式として、正しいものはどれですか。",
   choices:["b<sub>n</sub> ＝ b<sub>n−1</sub> ＋ n","b<sub>n</sub> ＝ b<sub>n−1</sub> ＋ (n−1)","b<sub>n</sub> ＝ b<sub>n−1</sub> × (n−1)","b<sub>n</sub> ＝ b<sub>n−1</sub> ＋ 1"], answer:1,
   choiceTex:["ptf-0","ptf-1","ptf-2","ptf-3"],
+  texSrc:["b_n = b_{n-1} + n","b_n = b_{n-1} + (n-1)","b_n = b_{n-1} \\times (n-1)","b_n = b_{n-1} + 1"],
   choiceAlt:["b_n = b_{n-1} + n","b_n = b_{n-1} + (n-1)","b_n = b_{n-1} × (n-1)","b_n = b_{n-1} + 1"],
   hint:"n 本目の直線は、前の (n−1) 本と交わるので、交点は (n−1) 個増えます。",
   exp:"n 本目が作る新しい交点は (n−1) 個なので、漸化式は <strong>b<sub>n</sub> ＝ b<sub>n−1</sub> ＋ (n−1)</strong> です。＋n のほうは領域の漸化式です。"},
@@ -446,6 +455,7 @@ var QUESTIONS = [
   q:"コインを n 回投げて、少なくとも1回「表」が出る確率を p<sub>n</sub> とします。p<sub>n</sub> を p<sub>n−1</sub> で表す漸化式として、正しいものはどれですか。",
   choices:["p<sub>n</sub> ＝ p<sub>n−1</sub> × 1/2","p<sub>n</sub> ＝ p<sub>n−1</sub> ＋ 1/2","p<sub>n</sub> ＝ p<sub>n−1</sub> ＋ (1−p<sub>n−1</sub>)×1/2","p<sub>n</sub> ＝ (1−p<sub>n−1</sub>) × 1/2"], answer:2,
   choiceTex:["rec-0","rec-1","rec-2","rec-3"],
+  texSrc:["p_n = p_{n-1} \\times \\dfrac{1}{2}","p_n = p_{n-1} + \\dfrac{1}{2}","p_n = p_{n-1} + (1-p_{n-1}) \\times \\dfrac{1}{2}","p_n = (1-p_{n-1}) \\times \\dfrac{1}{2}"],
   choiceAlt:["p_n = p_{n-1} × 1/2","p_n = p_{n-1} + 1/2","p_n = p_{n-1} + (1 − p_{n-1}) × 1/2","p_n = (1 − p_{n-1}) × 1/2"],
   hint:"「すでに表が出た確率」＋「まだ出ていない確率 (1−p) × 次に表が出る確率 1/2」です。",
   exp:"あと1回投げるときは、(1) すでに表が出ていればそのまま、(2) まだ出ていなければ次の1回で表が出る、の2通り。だから漸化式は <strong>p<sub>n</sub> ＝ p<sub>n−1</sub> ＋ (1−p<sub>n−1</sub>)×1/2</strong> です。"},
@@ -453,6 +463,7 @@ var QUESTIONS = [
   q:"漸化式 p<sub>n</sub> ＝ p<sub>n−1</sub> ＋ (1−p<sub>n−1</sub>)×1/2 を使います。p<sub>1</sub>＝1/2 のとき、p<sub>2</sub> ＝ 1/2 ＋ (1−1/2)×1/2 ＝ 1/2 ＋ 1/4 はいくつですか。",
   choices:["1/2","3/4","1/4","1"], answer:1,
   choiceTex:["frac-1-2","frac-3-4","frac-1-4","frac-1"],
+  texSrc:["\\dfrac{1}{2}","\\dfrac{3}{4}","\\dfrac{1}{4}","1"],
   choiceAlt:["1/2","3/4","1/4","1"],
   hint:"1/2 ＋ 1/4 を通分して計算しましょう。",
   exp:"漸化式に代入すると p<sub>2</sub>＝1/2＋(1/2)×(1/2)＝1/2＋1/4＝<strong>3/4</strong> です。これが「2回投げて少なくとも1回表が出る確率」です。"},
@@ -460,6 +471,7 @@ var QUESTIONS = [
   q:"サイコロを n 回投げて、少なくとも1回「1の目」が出る確率 p<sub>n</sub> の漸化式は p<sub>n</sub> ＝ p<sub>n−1</sub> ＋ (1−p<sub>n−1</sub>)×1/6 です。p<sub>1</sub>＝1/6 のとき、p<sub>2</sub> ＝ 1/6 ＋ (5/6)×(1/6) ＝ 1/6 ＋ 5/36 はいくつですか。",
   choices:["25/36","7/36","1/3","11/36"], answer:3,
   choiceTex:["frac-25-36","frac-7-36","frac-1-3","frac-11-36"],
+  texSrc:["\\dfrac{25}{36}","\\dfrac{7}{36}","\\dfrac{1}{3}","\\dfrac{11}{36}"],
   choiceAlt:["25/36","7/36","1/3","11/36"],
   hint:"1/6 を 6/36 と直して、5/36 と足しましょう。",
   exp:"漸化式に代入すると p<sub>2</sub>＝1/6＋(5/6)×(1/6)＝6/36＋5/36＝<strong>11/36</strong> です。"},
@@ -467,6 +479,7 @@ var QUESTIONS = [
   q:"当たり1本・はずれ2本のくじを、引いたくじを戻しながら n 回引きます。少なくとも1回当たる確率 p<sub>n</sub> の漸化式は p<sub>n</sub> ＝ p<sub>n−1</sub> ＋ (1−p<sub>n−1</sub>)×1/3 です。p<sub>1</sub>＝1/3 のとき、p<sub>2</sub> ＝ 1/3 ＋ (2/3)×(1/3) ＝ 1/3 ＋ 2/9 はいくつですか。",
   choices:["4/9","2/3","5/9","1/3"], answer:2,
   choiceTex:["frac-4-9","frac-2-3","frac-5-9","frac-1-3"],
+  texSrc:["\\dfrac{4}{9}","\\dfrac{2}{3}","\\dfrac{5}{9}","\\dfrac{1}{3}"],
   choiceAlt:["4/9","2/3","5/9","1/3"],
   hint:"1/3 を 3/9 と直して、2/9 と足しましょう。",
   exp:"漸化式に代入すると p<sub>2</sub>＝1/3＋(2/3)×(1/3)＝3/9＋2/9＝<strong>5/9</strong> です。"},
@@ -474,6 +487,7 @@ var QUESTIONS = [
   q:"【裏ワザ・余事象の問題】コインを n 回投げて「1回も表が出ない」確率を q<sub>n</sub> とします。q<sub>n</sub> を q<sub>n−1</sub> で表す漸化式として、正しいものはどれですか。",
   choices:["q<sub>n</sub> ＝ q<sub>n−1</sub> × 1/2","q<sub>n</sub> ＝ q<sub>n−1</sub> ＋ 1/2","q<sub>n</sub> ＝ 1 − q<sub>n−1</sub>","q<sub>n</sub> ＝ q<sub>n−1</sub> ＋ (1−q<sub>n−1</sub>)×1/2"], answer:0,
   choiceTex:["qrec-0","qrec-1","qrec-2","qrec-3"],
+  texSrc:["q_n = q_{n-1} \\times \\dfrac{1}{2}","q_n = q_{n-1} + \\dfrac{1}{2}","q_n = 1 - q_{n-1}","q_n = q_{n-1} + (1-q_{n-1}) \\times \\dfrac{1}{2}"],
   choiceAlt:["q_n = q_{n-1} × 1/2","q_n = q_{n-1} + 1/2","q_n = 1 − q_{n-1}","q_n = q_{n-1} + (1 − q_{n-1}) × 1/2"],
   hint:"「1回も出ない」が続くには、次の1回も裏（確率1/2）でなければなりません。確率は足すのではなく掛けます。",
   exp:"「n 回とも表が出ない」ためには、「(n−1) 回とも出ない」かつ「n 回目も裏」が必要です。だから漸化式は <strong>q<sub>n</sub> ＝ q<sub>n−1</sub> × 1/2</strong>（掛け算になるのが p<sub>n</sub> との違いです）。"},
@@ -481,6 +495,7 @@ var QUESTIONS = [
   q:"【余事象で直接計算する問題】コインを3回投げて、少なくとも1回「表」が出る確率を求めます。裏ワザを使うと、1 −（1回も表が出ない確率）＝ 1 − (1/2)<sup>3</sup> ＝ 1 − 1/8 です。答えはいくつですか。",
   choices:["1/8","7/8","3/4","5/8"], answer:1,
   choiceTex:["frac-1-8","frac-7-8","frac-3-4","frac-5-8"],
+  texSrc:["\\dfrac{1}{8}","\\dfrac{7}{8}","\\dfrac{3}{4}","\\dfrac{5}{8}"],
   choiceAlt:["1/8","7/8","3/4","5/8"],
   hint:"(1/2)の3乗は 1/8。1 から引いた残りが答えです。1/8 は「1回も出ない確率」のほうです。",
   exp:"3回とも裏になる確率は (1/2)<sup>3</sup>＝1/8。その余事象だから、少なくとも1回表が出る確率は 1−1/8＝<strong>7/8</strong> です。漸化式で p<sub>3</sub>＝3/4＋(1/4)×(1/2) と計算しても同じになります。"},
@@ -488,6 +503,7 @@ var QUESTIONS = [
   q:"【「1回も出ない」確率の問題】サイコロを2回投げて、2回とも「1の目」が出ない確率はいくつですか。1回で1の目が出ない確率は 5/6 で、2回分を掛け合わせます。",
   choices:["25/36","11/36","5/6","1/36"], answer:0,
   choiceTex:["frac-25-36","frac-11-36","frac-5-6","frac-1-36"],
+  texSrc:["\\dfrac{25}{36}","\\dfrac{11}{36}","\\dfrac{5}{6}","\\dfrac{1}{36}"],
   choiceAlt:["25/36","11/36","5/6","1/36"],
   hint:"(5/6)×(5/6) を計算しましょう。11/36 は「少なくとも1回出る」ほうの答えです。",
   exp:"2回とも出ない確率は (5/6)<sup>2</sup>＝<strong>25/36</strong> です。なお 1−25/36＝11/36 が「少なくとも1回出る確率」で、前の問題の答えとつながっています。"},
@@ -495,6 +511,7 @@ var QUESTIONS = [
   q:"【3回目まで進める問題】くじ引きの漸化式 p<sub>n</sub> ＝ p<sub>n−1</sub> ＋ (1−p<sub>n−1</sub>)×1/3 を、もう1回使います。p<sub>2</sub>＝5/9 のとき、p<sub>3</sub> ＝ 5/9 ＋ (4/9)×(1/3) ＝ 5/9 ＋ 4/27 はいくつですか。",
   choices:["17/27","5/9","19/27","23/27"], answer:2,
   choiceTex:["frac-17-27","frac-5-9","frac-19-27","frac-23-27"],
+  texSrc:["\\dfrac{17}{27}","\\dfrac{5}{9}","\\dfrac{19}{27}","\\dfrac{23}{27}"],
   choiceAlt:["17/27","5/9","19/27","23/27"],
   hint:"5/9 を 15/27 と直して、4/27 と足しましょう。",
   exp:"漸化式をもう1回使うと p<sub>3</sub>＝5/9＋(4/9)×(1/3)＝15/27＋4/27＝<strong>19/27</strong> です。漸化式は、同じ式を繰り返し使って先の項まで進めるのが強みです。"}
@@ -587,10 +604,27 @@ function startQuiz(m){
   show(quizScr);
   renderQ();
 }
-/* Typeset a choice's text: turn "a/b" into a stacked fraction (TeX-style)
-   rendered as plain HTML, so formula buttons never depend on image loading. */
+/* Fallback typesetting for a choice's text: turn "a/b" into a stacked
+   fraction rendered as plain HTML. Used only when KaTeX is unavailable. */
 function fmtChoice(html){
   return html.replace(/(\d+)\/(\d+)/g,'<span class="fx"><span class="fx-n">$1</span><span class="fx-d">$2</span></span>');
+}
+/* Typeset a formula choice with real TeX (KaTeX) from the question's
+   texSrc. Returns null when the question has no TeX source for this
+   choice, KaTeX failed to load, or rendering throws — callers then
+   fall back to fmtChoice so the button is never blank. */
+function texHTML(q,i){
+  var src=q.texSrc && q.texSrc[i];
+  if(!src || !window.katex) return null;
+  try{
+    return katex.renderToString(src,{throwOnError:false});
+  }catch(e){
+    return null;
+  }
+}
+function choiceHTML(q,i){
+  var t=texHTML(q,i);
+  return (t!==null) ? t : fmtChoice(q.choices[i]);
 }
 function renderQ(){
   answered=false;
@@ -613,14 +647,16 @@ function renderQ(){
   q.choices.forEach(function(c,i){
     var b=document.createElement("button");
     b.className="choice";
-    if(q.choiceTex && q.choiceTex[i]){
-      /* Formula button typeset as HTML text (stacked fractions, real subscripts):
-         the previous TeX <img> buttons came up completely blank in some
-         browsers/webviews, so the choices must not depend on images. */
+    if(q.texSrc && q.texSrc[i]){
+      /* Formula button typeset with real TeX (KaTeX). The earlier TeX <img>
+         buttons came up completely blank in some browsers/webviews, and
+         plain HTML text was not proper TeX typesetting, so the formula is
+         rendered from its TeX source; choiceHTML falls back to HTML text
+         only if KaTeX itself is unavailable. */
       b.classList.add("has-formula");
       var alt=(q.choiceAlt && q.choiceAlt[i]) ? q.choiceAlt[i] : c.replace(/<[^>]*>/g,"");
       b.setAttribute("aria-label",alt);
-      b.innerHTML=fmtChoice(c);
+      b.innerHTML=choiceHTML(q,i);
     }else{
       b.innerHTML=c;
     }
@@ -646,8 +682,8 @@ function choose(i,btn){
   document.getElementById("progressBar").style.width=((idx+1)/queue.length*100)+"%";
   var v=document.getElementById("verdict");
   if(correct){ v.textContent="⭕ 正解！ ＋"+q.points+"点"; }
-  else if(q.choiceTex && q.choiceTex[q.answer]){
-    v.innerHTML='❌ 残念… 正解は '+fmtChoice(q.choices[q.answer])+' です';
+  else if(q.texSrc && q.texSrc[q.answer]){
+    v.innerHTML='❌ 残念… 正解は '+choiceHTML(q,q.answer)+' です';
   }else{
     v.textContent="❌ 残念… 正解は「"+q.choices[q.answer].replace(/<[^>]*>/g,"")+"」";
   }
@@ -701,8 +737,8 @@ function renderResult(){
     missed.forEach(function(r){
       var d=document.createElement("div"); d.className="review-item";
       function choiceDisp(qq,ci){
-        if(qq.choiceTex && qq.choiceTex[ci]){
-          return fmtChoice(qq.choices[ci]);
+        if(qq.texSrc && qq.texSrc[ci]){
+          return choiceHTML(qq,ci);
         }
         return qq.choices[ci];
       }
