@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="riso">
+<title>方べき定理 ステップアップ演習｜調布北高</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --background: #f7f3ea;
+  --surface-container-low: #ffffff;
+  --surface-container: #efe8d8;
+  --surface-container-high: #fff8b3;
+
+  --on-surface: #1d2a5a;
+  --on-surface-variant: #3d4775;
+
+  --outline: #1d2a5a;
+  --outline-variant: #c3c6d9;
+
+  --primary: #006aa8;
+  --on-primary: #ffffff;
+  --primary-container: #ffe800;
+  --on-primary-container: #1d2a5a;
+  --secondary: #ff52b4;
+  --tertiary: #d00074;
+  --error: #c0262d;
+  --on-error: #ffffff;
+
+  --font-headline: 'Noto Sans JP', 'Archivo', sans-serif;
+  --font-body: 'Noto Sans JP', 'Work Sans', sans-serif;
+  --font-label: 'Space Mono', 'Noto Sans JP', monospace;
+
+  --rounded: 0.25rem;
+  --rounded-lg: 0.5rem;
+  --rounded-full: 9999px;
+
+  --misregister: 3px 2px 0 rgb(255 82 180 / 0.85);
+  --ink-border: 2px solid var(--outline);
+  --offset-pink: 5px 5px 0 var(--secondary);
+  --offset-blue: 5px 5px 0 var(--primary);
+  --offset-sm: 3px 3px 0 var(--primary);
+  --offset-sm-pink: 3px 3px 0 var(--secondary);
+  --halftone: radial-gradient(rgb(29 42 90 / 0.07) 1px, transparent 1.2px);
+  --halftone-size: 6px 6px;
+
+  --positive: #11684d;
+  --on-positive: #ffffff;
+  --positive-tint: #e3f4ee;
+  --error-tint: #fdeaea;
+  --focus: #006aa8;
+
+  --display-size: clamp(1.75rem, 1.35rem + 1.3vw, 2.35rem);
+  --headline-size: clamp(1.25rem, 1.08rem + 0.5vw, 1.55rem);
+  --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --body-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.03rem);
+  --label-size: 0.78rem;
+
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  background-image: var(--halftone);
+  background-size: var(--halftone-size);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.6;
+}
+button { font-family: inherit; color: inherit; }
+
+.page-grid {
+  display: grid;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  max-width: 1240px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.page-grid * { min-width: 0; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Header */
+.hero-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-md) var(--space-lg);
+  align-items: end;
+  padding-bottom: var(--space-md);
+  border-bottom: 2px solid var(--outline);
+}
+.kicker-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+.stamp {
+  display: inline-flex; align-items: center; gap: var(--space-xs);
+  font-family: var(--font-label); font-weight: 700; font-size: var(--label-size);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  background: var(--primary); color: var(--on-primary);
+  border-radius: var(--rounded-full); padding: var(--space-xs) var(--space-sm);
+}
+.stamp-jp {
+  font-family: var(--font-body); font-weight: 700; font-size: var(--label-size);
+  background: var(--primary-container); color: var(--on-primary-container);
+  border: 1.5px solid var(--outline); border-radius: var(--rounded-full);
+  padding: var(--space-xs) var(--space-sm);
+}
+.misregister {
+  margin: 0; font-family: var(--font-headline); font-weight: 900;
+  font-size: var(--display-size); line-height: 1.12;
+  color: var(--primary); text-shadow: var(--misregister);
+}
+.hero-sub { margin: var(--space-sm) 0 0; max-width: 65ch; color: var(--on-surface-variant); }
+.header-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; justify-content: flex-end; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+  min-height: 44px; padding: var(--space-xs) var(--space-md);
+  border: var(--ink-border); border-radius: var(--rounded);
+  font-weight: 700; font-size: 0.92rem; cursor: pointer;
+  background: var(--surface-container-low); color: var(--on-surface);
+  box-shadow: var(--offset-sm);
+  transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.btn:hover:not(:disabled) { transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--primary); }
+.btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+.btn:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; }
+.btn-primary { background: var(--secondary); color: var(--on-surface); box-shadow: var(--offset-sm); }
+.btn-yellow { background: var(--primary-container); color: var(--on-primary-container); box-shadow: var(--offset-sm); }
+.btn-blue { background: var(--primary); color: var(--on-primary); box-shadow: var(--offset-sm-pink); }
+.btn-ghost { background: var(--surface-container-low); box-shadow: none; }
+.btn-ghost:hover:not(:disabled) { background: var(--surface-container); transform: none; box-shadow: none; }
+
+/* School Banner */
+.school-banner {
+  border: var(--ink-border); border-radius: var(--rounded-lg);
+  box-shadow: var(--offset-pink); background: var(--surface-container-low); overflow: hidden;
+}
+.school-banner svg { display: block; width: 100%; height: auto; }
+.school-banner .sb-bg { fill: #fff3a6; }
+.school-banner .sb-sky { fill: #bfe6f7; }
+.school-banner .sb-building { fill: #ffffff; stroke: var(--outline); stroke-width: 3; }
+.school-banner .sb-roof { fill: var(--secondary); stroke: var(--outline); stroke-width: 3; }
+.school-banner .sb-window { fill: #9fd3ee; stroke: var(--outline); stroke-width: 2; }
+.school-banner .sb-door { fill: var(--primary); stroke: var(--outline); stroke-width: 2.5; }
+.school-banner .sb-flag { fill: var(--tertiary); }
+.school-banner .sb-name-bg { fill: var(--primary); stroke: var(--outline); stroke-width: 3; }
+.school-banner .sb-name { font-family: var(--font-headline); font-weight: 900; font-size: 64px; letter-spacing: 0.08em; fill: #ffffff; }
+.school-banner .sb-sub { font-family: var(--font-body); font-weight: 700; font-size: 19px; fill: var(--on-surface); }
+.school-banner .sb-formula { font-family: var(--font-label); font-weight: 700; font-size: 17px; fill: var(--on-surface); }
+
+/* Stage Selector */
+.stage-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); }
+.stage-card {
+  display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-xs);
+  text-align: left; padding: var(--space-md); min-height: 44px;
+  background: var(--surface-container-low); border: var(--ink-border); border-radius: var(--rounded-lg);
+  box-shadow: var(--offset-sm-pink); cursor: pointer;
+  transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.stage-card:nth-child(even) { box-shadow: var(--offset-sm); }
+.stage-card:hover { transform: translate(1px, 1px); }
+.stage-card.is-active { background: var(--surface-container-high); box-shadow: var(--offset-blue); }
+.stage-card-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); }
+.stage-num { font-family: var(--font-label); font-weight: 700; font-size: var(--label-size); letter-spacing: 0.06em; color: var(--primary); }
+.stage-progress-pill {
+  font-family: var(--font-label); font-size: var(--label-size); font-weight: 700;
+  padding: 2px var(--space-sm); border-radius: var(--rounded-full);
+  border: 1.5px solid var(--outline); background: var(--surface-container-low);
+}
+.stage-card.is-complete .stage-progress-pill { background: var(--positive); color: var(--on-positive); border-color: var(--positive); }
+.stage-title { font-family: var(--font-headline); font-weight: 800; font-size: 0.98rem; line-height: 1.3; }
+.stage-desc { font-size: 0.82rem; color: var(--on-surface-variant); line-height: 1.4; }
+
+/* Status Bar */
+.status-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface-container-low); border: var(--ink-border); border-radius: var(--rounded-lg);
+}
+.status-metrics { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); }
+.metric-inline { display: flex; align-items: baseline; gap: var(--space-xs); }
+.metric-label { font-size: var(--label-size); font-weight: 700; color: var(--on-surface-variant); }
+.metric-val { font-family: var(--font-label); font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.metric-val-accent { color: var(--tertiary); }
+.q-dots { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
+.q-dot {
+  min-width: 44px; min-height: 44px; padding: 0 var(--space-sm);
+  border-radius: var(--rounded); border: var(--ink-border); background: var(--surface-container-low);
+  font-family: var(--font-label); font-weight: 700; font-size: 0.85rem; cursor: pointer;
+}
+.q-dot.is-current { background: var(--primary-container); box-shadow: 2px 2px 0 var(--outline); }
+.q-dot.is-correct { background: var(--positive); color: var(--on-positive); border-color: var(--positive); }
+.q-dot.is-wrong { background: var(--error-tint); color: var(--error); border-color: var(--error); }
+
+/* Workspace */
+.workspace-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: var(--space-lg); align-items: start;
+}
+.workspace-grid > section:first-child { position: sticky; top: 12px; }
+.ink-block {
+  background: var(--surface-container-low); border: var(--ink-border);
+  border-radius: var(--rounded-lg); box-shadow: var(--offset-pink); padding: var(--space-lg);
+}
+.ink-block-blue { box-shadow: var(--offset-blue); }
+.ink-block-yellow { background: var(--surface-container-high); box-shadow: var(--offset-blue); }
+
+/* Diagram */
+.diagram-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+.legend-group { display: flex; flex-wrap: wrap; gap: var(--space-md); font-size: 0.82rem; font-weight: 700; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.legend-dot-center { width: 12px; height: 12px; border-radius: 50%; background: var(--tertiary); border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--tertiary); }
+.legend-dot-pt { width: 12px; height: 12px; border-radius: 2px; transform: rotate(45deg); background: var(--primary); border: 1.5px solid #fff; box-shadow: 0 0 0 1.5px var(--primary); }
+.svg-stage-wrap {
+  position: relative; background: var(--background);
+  border: 1.5px solid var(--outline); border-radius: var(--rounded); padding: var(--space-xs);
+}
+.geo-svg { width: 100%; height: auto; display: block; user-select: none; }
+.diagram-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-top: var(--space-sm); }
+.trace-caption { font-size: 0.85rem; color: var(--on-surface-variant); font-weight: 500; }
+
+/* SVG Elements */
+.svg-circle { fill: none; stroke: var(--on-surface); stroke-width: 2.6; }
+.svg-line { stroke: var(--primary); stroke-width: 2.4; stroke-linecap: round; }
+.svg-chord { stroke: var(--on-surface); stroke-width: 2.4; stroke-linecap: round; }
+.svg-aux { stroke: var(--tertiary); stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: round; }
+.svg-highlight { stroke: var(--secondary); stroke-width: 5.5; stroke-linecap: round; opacity: 0.72; }
+.svg-pt-center { fill: var(--tertiary); stroke: #fff; stroke-width: 2; }
+.svg-pt { fill: var(--primary); stroke: #fff; stroke-width: 2; }
+.svg-label-center { font-family: var(--font-label); font-weight: 700; font-size: 15px; fill: var(--tertiary); }
+.svg-label-pt { font-family: var(--font-label); font-weight: 700; font-size: 15px; fill: var(--primary); }
+.svg-badge-box { fill: var(--surface-container-high); stroke: var(--outline); stroke-width: 1.5; }
+.svg-badge-text { font-family: var(--font-label); font-weight: 700; font-size: 12px; fill: var(--on-surface); }
+
+/* Question Panel */
+.q-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+.q-title { margin: 0 0 var(--space-sm); font-family: var(--font-headline); font-weight: 800; font-size: var(--headline-size); line-height: 1.3; }
+.q-prompt { margin: 0 0 var(--space-md); }
+.tag-accent { color: var(--tertiary); font-weight: 700; }
+.tag-primary { color: var(--primary); font-weight: 700; }
+.hl-yellow { background: var(--primary-container); color: var(--on-primary-container); padding: 0 4px; font-weight: 700; }
+
+/* Options */
+.options-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-sm); margin-bottom: var(--space-md); }
+.q-container { container-type: inline-size; }
+@container (min-width: 460px) { .options-grid.two-col { grid-template-columns: 1fr 1fr; } }
+.option-btn {
+  width: 100%; min-height: 52px; padding: var(--space-sm) var(--space-md); text-align: left;
+  border: var(--ink-border); border-radius: var(--rounded); background: var(--surface-container-low);
+  cursor: pointer; display: flex; align-items: center; gap: var(--space-md);
+  box-shadow: 2px 2px 0 var(--outline);
+  transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.option-btn:hover:not(:disabled) { background: var(--surface-container-high); transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--outline); }
+.option-btn:disabled { cursor: default; }
+.option-key {
+  width: 28px; height: 28px; flex-shrink: 0; border-radius: var(--rounded);
+  border: 1.5px solid var(--outline); background: var(--surface-container);
+  font-family: var(--font-label); font-weight: 700; font-size: 0.85rem;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.option-body { font-weight: 600; font-size: 0.98rem; }
+.option-btn.is-correct { background: var(--positive-tint); border-color: var(--positive); box-shadow: 3px 3px 0 var(--positive); }
+.option-btn.is-correct .option-key { background: var(--positive); color: var(--on-positive); border-color: var(--positive); }
+.option-btn.is-wrong { background: var(--error-tint); border-color: var(--error); box-shadow: 3px 3px 0 var(--error); }
+.option-btn.is-wrong .option-key { background: var(--error); color: var(--on-error); border-color: var(--error); }
+
+/* Hint & Feedback */
+.hint-box {
+  padding: var(--space-sm) var(--space-md); background: var(--surface-container-high);
+  border: var(--ink-border); border-radius: var(--rounded); margin-top: var(--space-sm); font-size: 0.92rem;
+}
+.feedback-box { padding: var(--space-md); border: var(--ink-border); border-radius: var(--rounded); margin-top: var(--space-md); }
+.feedback-box.is-correct { background: var(--positive-tint); border-color: var(--positive); }
+.feedback-box.is-wrong { background: var(--error-tint); border-color: var(--error); }
+.feedback-head { font-family: var(--font-headline); font-weight: 800; font-size: 1.05rem; margin: 0 0 var(--space-xs); }
+.feedback-box.is-correct .feedback-head { color: var(--positive); }
+.feedback-box.is-wrong .feedback-head { color: var(--error); }
+.feedback-text { margin: 0 0 var(--space-md); font-size: 0.94rem; }
+
+/* Summary & Reference */
+.summary-banner { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-md); align-items: center; }
+.summary-title { margin: 0 0 var(--space-xs); font-family: var(--font-headline); font-weight: 900; font-size: var(--headline-size); }
+.ref-section { display: grid; gap: var(--space-md); }
+.section-head-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-sm); border-top: 2px solid var(--outline); padding-top: var(--space-md); }
+.section-h2 { margin: 0; font-family: var(--font-headline); font-weight: 900; font-size: var(--headline-size); color: var(--primary); text-shadow: var(--misregister); }
+.card-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--space-lg); }
+.ref-card-title { margin: 0 0 var(--space-sm); font-family: var(--font-headline); font-weight: 800; font-size: var(--subhead-size); display: flex; align-items: center; gap: var(--space-sm); }
+.ref-list { margin: 0; padding-left: 1.25rem; display: grid; gap: var(--space-xs); }
+.sources-footer { border-top: 1px solid var(--outline-variant); padding-top: var(--space-md); font-size: 0.85rem; color: var(--on-surface-variant); }
+
+@media (max-width: 900px) {
+  .workspace-grid { grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr); gap: var(--space-md); }
+  .stage-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .page-grid { padding: 10px; gap: var(--space-md); }
+  .hero-header { grid-template-columns: 1fr; }
+  .header-actions { justify-content: flex-start; }
+  .summary-banner { grid-template-columns: 1fr; }
+  .workspace-grid { grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr); gap: 10px; }
+  .ink-block { padding: 10px; }
+  .q-title { font-size: 1.05rem; }
+  .q-prompt { font-size: 0.88rem; }
+}
+</style>
+</head>
+<body>
+<div class="page-grid">
+
+  <header class="hero-header">
+    <div>
+      <div class="kicker-row">
+        <span class="stamp">MATH A · POWER OF A POINT</span>
+        <span class="stamp-jp">高校1年・図形の性質</span>
+      </div>
+      <h1 class="misregister">方べき定理 実践ドリル</h1>
+      <p class="hero-sub">
+        すべての積を<span class="tag-accent">基準点 P からの距離</span>でそろえる「<strong>PA × PB = PC × PD</strong>」の鉄則を身につけよう。円の内部交点・外部割線・接線パターン・定理の逆まで4ステップ・全20問（1問5点・100点満点）で攻略します。
+      </p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-yellow" id="btn-toggle-ref">早見表を閉じる</button>
+      <button type="button" class="btn btn-ghost" id="btn-reset">進捗をリセット</button>
+    </div>
+  </header>
+
+  <figure class="school-banner" style="margin:0;" aria-label="調布北高のイラスト">
+    <svg viewBox="0 0 1180 250" role="img" aria-label="調布北高の校舎と方べき定理の図形">
+      <rect class="sb-bg" x="0" y="0" width="1180" height="250"></rect>
+      <rect class="sb-sky" x="0" y="0" width="1180" height="118"></rect>
+      <circle cx="1060" cy="52" r="30" fill="#ffe800" stroke="#1d2a5a" stroke-width="3"></circle>
+      <g>
+        <polygon class="sb-roof" points="70,92 230,38 390,92"></polygon>
+        <rect class="sb-building" x="92" y="92" width="276" height="118"></rect>
+        <rect class="sb-window" x="118" y="112" width="42" height="34"></rect>
+        <rect class="sb-window" x="178" y="112" width="42" height="34"></rect>
+        <rect class="sb-window" x="238" y="112" width="42" height="34"></rect>
+        <rect class="sb-window" x="298" y="112" width="42" height="34"></rect>
+        <rect class="sb-door" x="204" y="158" width="52" height="52"></rect>
+        <polygon class="sb-flag" points="230,38 230,10 262,19 230,28"></polygon>
+        <line x1="230" y1="38" x2="230" y2="8" stroke="#1d2a5a" stroke-width="3"></line>
+      </g>
+      <g>
+        <circle cx="1005" cy="125" r="72" fill="none" stroke="#006aa8" stroke-width="5"></circle>
+        <line x1="850" y1="125" x2="1072" y2="96" stroke="#d00074" stroke-width="4" stroke-linecap="round"></line>
+        <line x1="850" y1="125" x2="985" y2="194" stroke="#d00074" stroke-width="4" stroke-linecap="round"></line>
+        <circle cx="850" cy="125" r="7" fill="#d00074" stroke="#fff" stroke-width="2"></circle>
+        <circle cx="936" cy="114" r="6.5" fill="#006aa8" stroke="#fff" stroke-width="2"></circle>
+        <circle cx="1072" cy="96" r="6.5" fill="#006aa8" stroke="#fff" stroke-width="2"></circle>
+        <circle cx="985" cy="194" r="6.5" fill="#006aa8" stroke="#fff" stroke-width="2"></circle>
+      </g>
+      <rect class="sb-name-bg" x="400" y="52" width="400" height="96" rx="10"></rect>
+      <text class="sb-name" x="600" y="122" text-anchor="middle">調布北高</text>
+      <text class="sb-sub" x="600" y="182" text-anchor="middle">数学A「図形の性質」— 方べき定理を完全攻略しよう！</text>
+      <text class="sb-formula" x="600" y="216" text-anchor="middle">いつも「点 P からの距離」で PA · PB = PC · PD = PT²！</text>
+    </svg>
+  </figure>
+
+  <nav class="stage-strip" aria-label="学習ステップ選択">
+    <button type="button" class="stage-card is-active" id="stage-btn-0">
+      <div class="stage-card-top">
+        <span class="stage-num">STEP 01</span>
+        <span class="stage-progress-pill" id="stage-pill-0">0 / 5</span>
+      </div>
+      <div class="stage-title">円の内部で交わる2弦</div>
+      <div class="stage-desc">交点 P から円周上の4点までの距離の積 PA·PB = PC·PD</div>
+    </button>
+    <button type="button" class="stage-card" id="stage-btn-1">
+      <div class="stage-card-top">
+        <span class="stage-num">STEP 02</span>
+        <span class="stage-progress-pill" id="stage-pill-1">0 / 5</span>
+      </div>
+      <div class="stage-title">円の外部の点 P と2本の割線</div>
+      <div class="stage-desc">「手前 × 全体」の鉄則（AB ではなく PB = PA + AB を使う！）</div>
+    </button>
+    <button type="button" class="stage-card" id="stage-btn-2">
+      <div class="stage-card-top">
+        <span class="stage-num">STEP 03</span>
+        <span class="stage-progress-pill" id="stage-pill-2">0 / 5</span>
+      </div>
+      <div class="stage-title">割線と接線（PA · PB = PT²）</div>
+      <div class="stage-desc">接線の長さ PT や、円の半径・弦の長さを求める定番パターン</div>
+    </button>
+    <button type="button" class="stage-card" id="stage-btn-3">
+      <div class="stage-card-top">
+        <span class="stage-num">STEP 04</span>
+        <span class="stage-progress-pill" id="stage-pill-3">0 / 5</span>
+      </div>
+      <div class="stage-title">方べき定理の逆＆総合応用</div>
+      <div class="stage-desc">4点が同一円周上にある判定と、2円・共通弦との合わせ技</div>
+    </button>
+  </nav>
+
+  <section class="status-bar" aria-label="進捗状況と問題移動">
+    <div class="status-metrics">
+      <div class="metric-inline">
+        <span class="metric-label">総合クリア</span>
+        <span class="metric-val" id="total-cleared">0 / 20</span>
+      </div>
+      <div class="metric-inline">
+        <span class="metric-label">得点（1問5点）</span>
+        <span class="metric-val metric-val-accent" id="total-score">0 / 100点</span>
+      </div>
+      <div class="metric-inline">
+        <span class="metric-label">現在のステップ</span>
+        <span class="metric-val metric-val-accent" id="current-step-label">STEP 01</span>
+      </div>
+    </div>
+    <div class="q-dots" id="q-dots-container"></div>
+  </section>
+
+  <main class="workspace-grid">
+    <section class="ink-block" aria-label="図形キャンバス">
+      <div class="diagram-header">
+        <div class="legend-group">
+          <span class="legend-item"><span class="legend-dot-center"></span><span class="tag-accent">基準点 P</span></span>
+          <span class="legend-item"><span class="legend-dot-pt"></span><span class="tag-primary">円周上の点・接点</span></span>
+        </div>
+        <span class="stamp">POWER</span>
+      </div>
+      <div class="svg-stage-wrap">
+        <svg id="geo-svg" class="geo-svg" viewBox="0 0 420 310" role="img" aria-label="方べき定理の図形"></svg>
+      </div>
+      <div class="diagram-controls">
+        <span class="trace-caption">基準点 P からの距離に注目して式を立てよう</span>
+      </div>
+    </section>
+
+    <section class="ink-block ink-block-blue q-container" aria-label="問題と解答エリア">
+      <div class="q-meta">
+        <span class="stamp" id="q-index-badge">STEP 01 · Q1 / 5</span>
+        <span class="stamp-jp">4択問題</span>
+      </div>
+      <h2 class="q-title" id="q-title">読み込み中…</h2>
+      <p class="q-prompt" id="q-prompt"></p>
+      <div class="options-grid" id="options-grid"></div>
+      <div style="margin-top: var(--space-sm);">
+        <button type="button" class="btn btn-yellow" id="btn-hint">ヒントを見る</button>
+      </div>
+      <div class="hint-box" id="hint-box" style="display:none;"></div>
+      <div class="feedback-box" id="feedback-box" style="display:none;" aria-live="polite">
+        <h3 class="feedback-head" id="feedback-head"></h3>
+        <p class="feedback-text" id="feedback-text"></p>
+        <div>
+          <button type="button" class="btn btn-blue" id="btn-next-q">次の問題へ →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="ink-block ink-block-yellow summary-banner" id="stage-summary-banner" style="display:none;" aria-live="polite">
+    <div>
+      <span class="stamp" id="summary-badge">STEP CLEAR</span>
+      <div style="font-family:var(--font-headline);font-weight:900;font-size:clamp(2rem,1.5rem + 2.5vw,3.2rem);line-height:1.1;color:var(--primary);text-shadow:var(--misregister);margin:var(--space-sm) 0;">調布北高</div>
+      <h2 class="summary-title" id="summary-title">このステップを全問クリアしました！</h2>
+      <p id="summary-body" style="margin:0;"></p>
+    </div>
+    <div>
+      <button type="button" class="btn btn-primary" id="btn-summary-next">次のステップへ進む →</button>
+    </div>
+  </section>
+
+  <section class="ref-section" id="ref-section" aria-label="方べき定理の要点早見表">
+    <div class="section-head-row">
+      <h2 class="section-h2">重要ルール早見表</h2>
+      <span class="stamp-jp">迷ったときに確認しよう</span>
+    </div>
+    <div class="card-grid-2">
+      <article class="ink-block">
+        <h3 class="ref-card-title"><span class="stamp">POWER</span> 方べき定理（3パターンすべて同じ形！）</h3>
+        <ul class="ref-list">
+          <li><strong>① 2弦が内部の点 P で交わる：</strong><br>
+            <strong>PA · PB = PC · PD</strong></li>
+          <li><strong>② 外部の点 P から2本の割線を引く：</strong><br>
+            <strong>PA · PB = PC · PD</strong>（注意：<strong>PB = PA + AB</strong> であり、PA × AB ではない！）</li>
+          <li><strong>③ 外部の点 P から割線と接線を引く：</strong><br>
+            <strong>PA · PB = PT²</strong>（2つの交点が接点 T に重なった極限の形）</li>
+        </ul>
+      </article>
+      <article class="ink-block ink-block-blue">
+        <h3 class="ref-card-title"><span class="stamp">CONVERSE</span> 方べき定理の逆と実践のコツ</h3>
+        <ul class="ref-list">
+          <li><strong>方べき定理の逆（共円条件）：</strong><br>
+            2つの線分 AB と CD（またはその延長）が点 P で交わり、<strong>PA · PB = PC · PD</strong> が成り立つとき、<strong>4点 A, B, C, D は1つの円周上にある</strong>。</li>
+          <li><strong>接線の判定（逆）：</strong>半直線 PAB と点 T について <strong>PA · PB = PT²</strong> が成り立てば、直線 PT は3点 A, B, T を通る円に点 T で接する。</li>
+        </ul>
+      </article>
+    </div>
+    <footer class="sources-footer">
+      調布北高 数学A「図形の性質」学習用ドリル（1問5点・全20問・100点満点）
+    </footer>
+  </section>
+
+</div>
+
+<script>
+const STAGES = [
+  {
+    id: 0,
+    label: `STEP 01`,
+    title: `円の内部で交わる2弦`,
+    questions: [
+      {
+        id: `pp1_1`,
+        title: `内部で交わる2弦の基本計算`,
+        prompt: `円の2つの弦 AB, CD が円の内部の点 P で交わっています。PA = 6、PB = 4、PC = 3 のとき、PD の長さ x を求めよ。`,
+        svg: `
+          <circle cx="205" cy="155" r="88" class="svg-circle"/>
+          <line x1="125" y1="122" x2="285" y2="188" class="svg-chord"/>
+          <line x1="168" y1="234" x2="242" y2="76" class="svg-chord"/>
+          <circle cx="205" cy="155" r="5" class="svg-pt-center"/>
+          <circle cx="125" cy="122" r="5" class="svg-pt"/>
+          <circle cx="285" cy="188" r="5" class="svg-pt"/>
+          <circle cx="168" cy="234" r="5" class="svg-pt"/>
+          <circle cx="242" cy="76" r="5" class="svg-pt"/>
+          <text x="190" y="172" class="svg-label-center">P</text>
+          <text x="110" y="122" class="svg-label-pt">A</text>
+          <text x="294" y="194" class="svg-label-pt">B</text>
+          <text x="155" y="246" class="svg-label-pt">C</text>
+          <text x="248" y="68" class="svg-label-pt">D</text>
+          <rect x="148" y="114" width="24" height="18" rx="4" class="svg-badge-box"/><text x="160" y="127" text-anchor="middle" class="svg-badge-text">6</text>
+          <rect x="236" y="152" width="24" height="18" rx="4" class="svg-badge-box"/><text x="248" y="165" text-anchor="middle" class="svg-badge-text">4</text>
+          <rect x="166" y="186" width="24" height="18" rx="4" class="svg-badge-box"/><text x="178" y="199" text-anchor="middle" class="svg-badge-text">3</text>
+          <rect x="218" y="102" width="24" height="18" rx="4" class="svg-badge-box"/><text x="230" y="115" text-anchor="middle" class="svg-badge-text">x</text>
+        `,
+        options: [
+          { label: `x = 8`, correct: true },
+          { label: `x = 2`, correct: false },
+          { label: `x = 7`, correct: false },
+          { label: `x = 4.5`, correct: false }
+        ],
+        hint: `交点 P から同じ弦の両端までの長さを掛け算しよう！PA × PB = PC × PD に代入します。`,
+        explanation: `方べきの定理より PA · PB = PC · PD → 6 × 4 = 3x → 3x = 24 → x = 8 です。`
+      },
+      {
+        id: `pp1_2`,
+        title: `弦全体の長さから一部を引いて当てはめる`,
+        prompt: `円の2つの弦 AB, CD が内部の点 P で交わっています。PA = 3、AB = 11、PC = 6 のとき、PD の長さ x を求めよ。`,
+        svg: `
+          <circle cx="205" cy="155" r="88" class="svg-circle"/>
+          <line x1="125" y1="122" x2="285" y2="188" class="svg-chord"/>
+          <line x1="168" y1="234" x2="242" y2="76" class="svg-chord"/>
+          <circle cx="172" cy="141" r="5" class="svg-pt-center"/>
+          <circle cx="125" cy="122" r="5" class="svg-pt"/>
+          <circle cx="285" cy="188" r="5" class="svg-pt"/>
+          <circle cx="145" cy="218" r="5" class="svg-pt"/>
+          <circle cx="212" cy="68" r="5" class="svg-pt"/>
+          <text x="160" y="160" class="svg-label-center">P</text>
+          <text x="110" y="120" class="svg-label-pt">A</text>
+          <text x="294" y="194" class="svg-label-pt">B</text>
+          <text x="132" y="232" class="svg-label-pt">C</text>
+          <text x="215" y="58" class="svg-label-pt">D</text>
+        `,
+        options: [
+          { label: `x = 4`, correct: true },
+          { label: `x = 5.5`, correct: false },
+          { label: `x = 7`, correct: false },
+          { label: `x = 18`, correct: false }
+        ],
+        hint: `与えられているのは PB ではなく「弦全体の長さ AB = 11」です！まず PB = AB − PA = 11 − 3 = 8 を求めよう。`,
+        explanation: `PB = 11 − 3 = 8。方べきの定理より PA · PB = PC · PD → 3 × 8 = 6x → 6x = 24 → x = 4 です。`
+      },
+      {
+        id: `pp1_3`,
+        title: `二等分される弦と2次方程式`,
+        prompt: `円の2つの弦 AB, CD が点 P で交わり、P は弦 CD の中点（PC = PD）です。PA = 4、PB = 9 のとき、弦 CD 全体の長さはいくら？`,
+        svg: `
+          <circle cx="205" cy="155" r="88" class="svg-circle"/>
+          <line x1="125" y1="122" x2="285" y2="188" class="svg-chord"/>
+          <line x1="158" y1="228" x2="245" y2="78" class="svg-highlight"/>
+          <circle cx="201" cy="153" r="5" class="svg-pt-center"/>
+          <circle cx="125" cy="122" r="5" class="svg-pt"/>
+          <circle cx="285" cy="188" r="5" class="svg-pt"/>
+          <circle cx="158" cy="228" r="5" class="svg-pt"/>
+          <circle cx="245" cy="78" r="5" class="svg-pt"/>
+          <text x="188" y="170" class="svg-label-center">P</text>
+          <text x="110" y="122" class="svg-label-pt">A</text>
+          <text x="294" y="194" class="svg-label-pt">B</text>
+          <text x="145" y="242" class="svg-label-pt">C</text>
+          <text x="252" y="70" class="svg-label-pt">D</text>
+        `,
+        options: [
+          { label: `CD = 12`, correct: true },
+          { label: `CD = 6`, correct: false },
+          { label: `CD = 13`, correct: false },
+          { label: `CD = 36`, correct: false }
+        ],
+        hint: `PC = PD = x とおくと、x² = 4 × 9 = 36 → x = 6。聞かれているのは「CD 全体の長さ」なので 2倍 しよう！`,
+        explanation: `PC = PD = x とおくと、x² = 4 × 9 = 36 より x = 6（x > 0）。よって弦 CD = 6 × 2 = 12 です。`
+      },
+      {
+        id: `pp1_4`,
+        title: `2次方程式を立てて長さを求める`,
+        prompt: `円の2つの弦 AB, CD が内部の点 P で交わっています。PA = 3、PB = 6、CD = 11（PC < PD）のとき、PC の長さはいくら？`,
+        svg: `
+          <circle cx="205" cy="155" r="88" class="svg-circle"/>
+          <line x1="125" y1="122" x2="285" y2="188" class="svg-chord"/>
+          <line x1="168" y1="234" x2="242" y2="76" class="svg-chord"/>
+          <circle cx="178" cy="144" r="5" class="svg-pt-center"/>
+          <circle cx="125" cy="122" r="5" class="svg-pt"/>
+          <circle cx="285" cy="188" r="5" class="svg-pt"/>
+          <circle cx="152" cy="222" r="5" class="svg-pt"/>
+          <circle cx="222" cy="70" r="5" class="svg-pt"/>
+          <text x="164" y="160" class="svg-label-center">P</text>
+          <text x="110" y="122" class="svg-label-pt">A</text>
+          <text x="294" y="194" class="svg-label-pt">B</text>
+          <text x="138" y="236" class="svg-label-pt">C</text>
+          <text x="225" y="60" class="svg-label-pt">D</text>
+        `,
+        options: [
+          { label: `PC = 2`, correct: true },
+          { label: `PC = 9`, correct: false },
+          { label: `PC = 3`, correct: false },
+          { label: `PC = 5.5`, correct: false }
+        ],
+        hint: `PC = x とおくと PD = 11 − x。x(11 − x) = 3 × 6 = 18 より x² − 11x + 18 = 0 を解いて、PC < PD となる方を選ぼう！`,
+        explanation: `x(11 − x) = 18 → x² − 11x + 18 = 0 → (x − 2)(x − 9) = 0。PC < PD より PC = 2、PD = 9 です。`
+      },
+      {
+        id: `pp1_5`,
+        title: `直径と弦の交点から円の半径を求める`,
+        prompt: `円Oの内部の点 P を通る弦 AB があり、PA = 4、PB = 6 です。中心Oと点 P の距離が OP = 5 のとき、この円Oの半径 r はいくら？`,
+        svg: `
+          <circle cx="205" cy="155" r="88" class="svg-circle"/>
+          <line x1="117" y1="155" x2="293" y2="155" class="svg-aux"/>
+          <line x1="232" y1="82" x2="268" y2="215" class="svg-chord"/>
+          <circle cx="205" cy="155" r="5" class="svg-pt-center"/>
+          <circle cx="252" cy="155" r="5" class="svg-pt-center"/>
+          <circle cx="117" cy="155" r="5" class="svg-pt"/>
+          <circle cx="293" cy="155" r="5" class="svg-pt"/>
+          <circle cx="232" cy="82" r="5" class="svg-pt"/>
+          <circle cx="268" cy="215" r="5" class="svg-pt"/>
+          <text x="205" y="140" text-anchor="middle" class="svg-label-center">O</text>
+          <text x="260" y="142" class="svg-label-center">P</text>
+          <text x="102" y="160" class="svg-label-pt">C</text>
+          <text x="301" y="160" class="svg-label-pt">D</text>
+          <text x="232" y="70" text-anchor="middle" class="svg-label-pt">A</text>
+          <text x="272" y="232" class="svg-label-pt">B</text>
+        `,
+        options: [
+          { label: `r = 7`, correct: true },
+          { label: `r = 5`, correct: false },
+          { label: `r = √29`, correct: false },
+          { label: `r = 24`, correct: false }
+        ],
+        hint: `O と P を通る直径 CD を引くと、PC = r + 5、PD = r − 5 と表せます！(r + 5)(r − 5) = 4 × 6 を解こう！`,
+        explanation: `O と P を通る直径を CD とすると PC = r + 5、PD = r − 5。方べきの定理より (r + 5)(r − 5) = 4 × 6 → r² − 25 = 24 → r² = 49 → r = 7 です。`
+      }
+    ]
+  },
+  {
+    id: 1,
+    label: `STEP 02`,
+    title: `円の外部の点 P と2本の割線`,
+    questions: [
+      {
+        id: `pp2_1`,
+        title: `「手前 × 全体」の鉄則（PB = PA + AB）`,
+        prompt: `円の外部の点 P から2本の割線を引き、円との交点をそれぞれ A, B および C, D とします。PA = 4、AB = 5、PC = 3 のとき、PD の長さはいくら？`,
+        svg: `
+          <circle cx="255" cy="155" r="82" class="svg-circle"/>
+          <line x1="78" y1="155" x2="328" y2="118" class="svg-line"/>
+          <line x1="78" y1="155" x2="322" y2="202" class="svg-line"/>
+          <circle cx="78" cy="155" r="5" class="svg-pt-center"/>
+          <circle cx="176" cy="140" r="5" class="svg-pt"/>
+          <circle cx="328" cy="118" r="5" class="svg-pt"/>
+          <circle cx="182" cy="175" r="5" class="svg-pt"/>
+          <circle cx="322" cy="202" r="5" class="svg-pt"/>
+          <text x="64" y="160" class="svg-label-center">P</text>
+          <text x="172" y="128" class="svg-label-pt">A</text>
+          <text x="336" y="118" class="svg-label-pt">B</text>
+          <text x="178" y="196" class="svg-label-pt">C</text>
+          <text x="330" y="208" class="svg-label-pt">D</text>
+        `,
+        options: [
+          { label: `PD = 12`, correct: true },
+          { label: `PD = 20/3`, correct: false },
+          { label: `PD = 9`, correct: false },
+          { label: `PD = 6`, correct: false }
+        ],
+        hint: `絶対に 4 × 5 としないこと！B までの距離は PB = PA + AB = 4 + 5 = 9 です。4 × 9 = 3 × PD を解こう。`,
+        explanation: `PB = PA + AB = 4 + 5 = 9。方べきの定理より PA · PB = PC · PD → 4 × 9 = 3 × PD → 3 × PD = 36 → PD = 12 です。`
+      },
+      {
+        id: `pp2_2`,
+        title: `弦の長さ CD を求めよう（引き算を忘れずに！）`,
+        prompt: `円の外部の点 P から引いた2本の割線について、PA = 6、AB = 4、PC = 5 のとき、弦 CD の長さ x を求めよ。`,
+        svg: `
+          <circle cx="255" cy="155" r="82" class="svg-circle"/>
+          <line x1="78" y1="155" x2="328" y2="118" class="svg-line"/>
+          <line x1="78" y1="155" x2="322" y2="202" class="svg-highlight"/>
+          <circle cx="78" cy="155" r="5" class="svg-pt-center"/>
+          <circle cx="176" cy="140" r="5" class="svg-pt"/>
+          <circle cx="328" cy="118" r="5" class="svg-pt"/>
+          <circle cx="182" cy="175" r="5" class="svg-pt"/>
+          <circle cx="322" cy="202" r="5" class="svg-pt"/>
+          <text x="64" y="160" class="svg-label-center">P</text>
+          <text x="172" y="128" class="svg-label-pt">A</text>
+          <text x="336" y="118" class="svg-label-pt">B</text>
+          <text x="178" y="196" class="svg-label-pt">C</text>
+          <text x="330" y="208" class="svg-label-pt">D</text>
+        `,
+        options: [
+          { label: `x = 7`, correct: true },
+          { label: `x = 12`, correct: false },
+          { label: `x = 4.8`, correct: false },
+          { label: `x = 5`, correct: false }
+        ],
+        hint: `PB = 6 + 4 = 10、PD = 5 + x です。6 × 10 = 5(5 + x) を立てて解こう！`,
+        explanation: `PB = 6 + 4 = 10、PD = 5 + x より、6 × 10 = 5(5 + x) → 60 = 25 + 5x → 5x = 35 → x = 7 です。`
+      },
+      {
+        id: `pp2_3`,
+        title: `手前の長さ PA を 2次方程式で求める`,
+        prompt: `円の外部の点 P から引いた2本の割線について、PA = x、AB = 5、PC = 4、CD = 5 のとき、x の値を求めよ。`,
+        svg: `
+          <circle cx="255" cy="155" r="82" class="svg-circle"/>
+          <line x1="78" y1="155" x2="328" y2="118" class="svg-line"/>
+          <line x1="78" y1="155" x2="322" y2="202" class="svg-line"/>
+          <circle cx="78" cy="155" r="5" class="svg-pt-center"/>
+          <circle cx="176" cy="140" r="5" class="svg-pt"/>
+          <circle cx="328" cy="118" r="5" class="svg-pt"/>
+          <circle cx="182" cy="175" r="5" class="svg-pt"/>
+          <circle cx="322" cy="202" r="5" class="svg-pt"/>
+          <text x="64" y="160" class="svg-label-center">P</text>
+          <text x="172" y="128" class="svg-label-pt">A</text>
+          <text x="336" y="118" class="svg-label-pt">B</text>
+          <text x="178" y="196" class="svg-label-pt">C</text>
+          <text x="330" y="208" class="svg-label-pt">D</text>
+        `,
+        options: [
+          { label: `x = 4`, correct: true },
+          { label: `x = 9`, correct: false },
+          { label: `x = 3`, correct: false },
+          { label: `x = 5`, correct: false }
+        ],
+        hint: `PB = x + 5、PD = 4 + 5 = 9 です。x(x + 5) = 4 × 9 = 36 を解いて、x > 0 を選ぼう！`,
+        explanation: `x(x + 5) = 4 × (4 + 5) → x² + 5x − 36 = 0 → (x − 4)(x + 9) = 0。x > 0 より x = 4 です。`
+      },
+      {
+        id: `pp2_4`,
+        title: `円に内接する四角形の辺の延長の交点`,
+        prompt: `円に内接する四角形 ABCD の辺 BA と辺 CD の延長が点 P で交わっています。PA = 6、AB = 2、PD = 4 のとき、辺 CD の長さはいくら？`,
+        svg: `
+          <circle cx="255" cy="155" r="82" class="svg-circle"/>
+          <line x1="78" y1="155" x2="328" y2="118" class="svg-line"/>
+          <line x1="78" y1="155" x2="322" y2="202" class="svg-line"/>
+          <line x1="176" y1="140" x2="182" y2="175" class="svg-chord"/>
+          <line x1="328" y1="118" x2="322" y2="202" class="svg-chord"/>
+          <circle cx="78" cy="155" r="5" class="svg-pt-center"/>
+          <circle cx="176" cy="140" r="5" class="svg-pt"/>
+          <circle cx="328" cy="118" r="5" class="svg-pt"/>
+          <circle cx="182" cy="175" r="5" class="svg-pt"/>
+          <circle cx="322" cy="202" r="5" class="svg-pt"/>
+          <text x="64" y="160" class="svg-label-center">P</text>
+          <text x="172" y="128" class="svg-label-pt">A</text>
+          <text x="336" y="118" class="svg-label-pt">B</text>
+          <text x="178" y="196" class="svg-label-pt">D</text>
+          <text x="330" y="208" class="svg-label-pt">C</text>
+        `,
+        options: [
+          { label: `CD = 8`, correct: true },
+          { label: `CD = 12`, correct: false },
+          { label: `CD = 3`, correct: false },
+          { label: `CD = 4`, correct: false }
+        ],
+        hint: `PB = 6 + 2 = 8、PC = 4 + CD です。6 × 8 = 4(4 + CD) を解こう！`,
+        explanation: `PA · PB = PD · PC より 6 × (6 + 2) = 4 × (4 + CD) → 48 = 16 + 4CD → 4CD = 32 → CD = 8 です。`
+      },
+      {
+        id: `pp2_5`,
+        title: `中心を通る割線から円の半径 r を求める`,
+        prompt: `円Oの外部の点 P から2本の割線を引き、1本は A, B で交わり PA = 4、AB = 8 です。もう1本は中心Oを通り C, D で交わり PC = 3 のとき、円Oの半径 r はいくら？`,
+        svg: `
+          <circle cx="255" cy="155" r="82" class="svg-circle"/>
+          <line x1="78" y1="155" x2="328" y2="112" class="svg-line"/>
+          <line x1="78" y1="155" x2="337" y2="155" class="svg-line"/>
+          <circle cx="78" cy="155" r="5" class="svg-pt-center"/>
+          <circle cx="255" cy="155" r="4.5" class="svg-pt-center"/>
+          <circle cx="178" cy="138" r="5" class="svg-pt"/>
+          <circle cx="328" cy="112" r="5" class="svg-pt"/>
+          <circle cx="173" cy="155" r="5" class="svg-pt"/>
+          <circle cx="337" cy="155" r="5" class="svg-pt"/>
+          <text x="64" y="160" class="svg-label-center">P</text>
+          <text x="255" y="175" text-anchor="middle" class="svg-label-center">O</text>
+          <text x="172" y="126" class="svg-label-pt">A</text>
+          <text x="336" y="112" class="svg-label-pt">B</text>
+          <text x="168" y="174" class="svg-label-pt">C</text>
+          <text x="344" y="160" class="svg-label-pt">D</text>
+        `,
+        options: [
+          { label: `r = 6.5`, correct: true },
+          { label: `r = 13`, correct: false },
+          { label: `r = 8`, correct: false },
+          { label: `r = 16`, correct: false }
+        ],
+        hint: `CD は中心Oを通るので「直径 2r」です！つまり PD = PC + 2r = 3 + 2r となります。`,
+        explanation: `PB = 4 + 8 = 12、PD = 3 + 2r。方べきの定理より 4 × 12 = 3(3 + 2r) → 48 = 9 + 6r → 6r = 39 → r = 6.5 です。`
+      }
+    ]
+  },
+  {
+    id: 2,
+    label: `STEP 03`,
+    title: `割線と接線（PA · PB = PT²）`,
+    questions: [
+      {
+        id: `pp3_1`,
+        title: `割線と接線の基本公式 PA · PB = PT²`,
+        prompt: `円の外部の点 P から円に割線と接線を引き、割線と円の交点を A, B、接点を T とします。PA = 4、AB = 5 のとき、接線の長さ PT はいくら？`,
+        svg: `
+          <circle cx="255" cy="155" r="82" class="svg-circle"/>
+          <line x1="78" y1="155" x2="335" y2="132" class="svg-line"/>
+          <line x1="78" y1="155" x2="225" y2="232" class="svg-highlight"/>
+          <circle cx="78" cy="155" r="5" class="svg-pt-center"/>
+          <circle cx="174" cy="146" r="5" class="svg-pt"/>
+          <circle cx="335" cy="132" r="5" class="svg-pt"/>
+          <circle cx="225" cy="232" r="5" class="svg-pt"/>
+          <text x="64" y="160" class="svg-label-center">P</text>
+          <text x="170" y="134" class="svg-label-pt">A</text>
+          <text x="342" y="132" class="svg-label-pt">B</text>
+          <text x="225" y="252" text-anchor="middle" class="svg-label-pt">T</text>
+        `,
+        options: [
+          { label: `PT = 6`, correct: true },
+          { label: `PT = 2√5`, correct: false },
+          { label: `PT = 36`, correct: false },
+          { label: `PT = 4.5`, correct: false }
+        ],
+        hint: `ここでも「手前 × 全体」が鉄則！PB = PA + AB = 4 + 5 = 9 なので、PT² = 4 × 9 を計算しよう。`,
+        explanation: `方べきの定理より PT² = PA · PB = 4 × (4 + 5) = 36。PT > 0 より PT = 6 です。`
+      },
+      {
+        id: `pp3_2`,
+        title: `接線の長さ PT から割線の長さを求める`,
+        prompt: `円の外部の点 P から引いた接線の長さが PT = 6 で、割線が円と交わる2点 A, B について PA = 3 です。弦 AB の長さ x を求めよ。`,
+        svg: `
+          <circle cx="255" cy="155" r="82" class="svg-circle"/>
+          <line x1="78" y1="155" x2="335" y2="132" class="svg-highlight"/>
+          <line x1="78" y1="155" x2="225" y2="232" class="svg-line"/>
+          <circle cx="78" cy="155" r="5" class="svg-pt-center"/>
+          <circle cx="174" cy="146" r="5" class="svg-pt"/>
+          <circle cx="335" cy="132" r="5" class="svg-pt"/>
+          <circle cx="225" cy="232" r="5" class="svg-pt"/>
+          <text x="64" y="160" class="svg-label-center">P</text>
+          <text x="170" y="134" class="svg-label-pt">A</text>
+          <text x="342" y="132" class="svg-label-pt">B</text>
+          <text x="225" y="252" text-anchor="middle" class="svg-label-pt">T</text>
+        `,
+        options: [
+          { label: `x = 9`, correct: true },
+          { label: `x = 12`, correct: false },
+          { label: `x = 3`, correct: false },
+          { label: `x = 1`, correct: false }
+        ],
+        hint: `まず PB = 3 + x を用いて 3(3 + x) = 6² = 36 を解こう！`,
+        explanation: `PA · PB = PT² より 3(3 + x) = 36 → 3 + x = 12 → x = 9 です（PB = 12 から PA = 3 を引いても求まります）。`
+      },
+      {
+        id: `pp3_3`,
+        title: `接線と弦から手前の長さ PA を求める`,
+        prompt: `円の外部の点 P から引いた接線の長さが PT = 4、割線について AB = 6 のとき、PA の長さ x を求めよ。`,
+        svg: `
+          <circle cx="255" cy="155" r="82" class="svg-circle"/>
+          <line x1="78" y1="155" x2="335" y2="132" class="svg-line"/>
+          <line x1="78" y1="155" x2="225" y2="232" class="svg-line"/>
+          <circle cx="78" cy="155" r="5" class="svg-pt-center"/>
+          <circle cx="174" cy="146" r="5" class="svg-pt"/>
+          <circle cx="335" cy="132" r="5" class="svg-pt"/>
+          <circle cx="225" cy="232" r="5" class="svg-pt"/>
+          <text x="64" y="160" class="svg-label-center">P</text>
+          <text x="170" y="134" class="svg-label-pt">A</text>
+          <text x="342" y="132" class="svg-label-pt">B</text>
+          <text x="225" y="252" text-anchor="middle" class="svg-label-pt">T</text>
+        `,
+        options: [
+          { label: `x = 2`, correct: true },
+          { label: `x = 8`, correct: false },
+          { label: `x = 4`, correct: false },
+          { label: `x = 2.5`, correct: false }
+        ],
+        hint: `x(x + 6) = 4² = 16 → x² + 6x − 16 = 0 を因数分解して解こう！`,
+        explanation: `x(x + 6) = 16 → x² + 6x − 16 = 0 → (x − 2)(x + 8) = 0。x > 0 より x = 2 です。`
+      },
+      {
+        id: `pp3_4`,
+        title: `接線の長さと中心通る割線から半径 r を求める`,
+        prompt: `円Oの外部の点 P から円Oに接線 PT と、中心Oを通る割線 PAB を引きました。PT = 6、PA = 3 のとき、この円Oの半径 r はいくら？`,
+        svg: `
+          <circle cx="255" cy="155" r="82" class="svg-circle"/>
+          <line x1="78" y1="155" x2="337" y2="155" class="svg-line"/>
+          <line x1="78" y1="155" x2="225" y2="232" class="svg-line"/>
+          <circle cx="78" cy="155" r="5" class="svg-pt-center"/>
+          <circle cx="255" cy="155" r="4.5" class="svg-pt-center"/>
+          <circle cx="173" cy="155" r="5" class="svg-pt"/>
+          <circle cx="337" cy="155" r="5" class="svg-pt"/>
+          <circle cx="225" cy="232" r="5" class="svg-pt"/>
+          <text x="64" y="160" class="svg-label-center">P</text>
+          <text x="255" y="140" text-anchor="middle" class="svg-label-center">O</text>
+          <text x="168" y="174" class="svg-label-pt">A</text>
+          <text x="344" y="160" class="svg-label-pt">B</text>
+          <text x="225" y="252" text-anchor="middle" class="svg-label-pt">T</text>
+        `,
+        options: [
+          { label: `r = 4.5`, correct: true },
+          { label: `r = 9`, correct: false },
+          { label: `r = 6`, correct: false },
+          { label: `r = 3`, correct: false }
+        ],
+        hint: `まず PA · PB = PT² から PB を求め、AB = PB − PA が直径 2r になることを使おう！`,
+        explanation: `3 · PB = 6² = 36 より PB = 12。直径 AB = PB − PA = 12 − 3 = 9 なので、半径 r = 9 ÷ 2 = 4.5 です。`
+      },
+      {
+        id: `pp3_5`,
+        title: `2本の接線と方べき定理の比較`,
+        prompt: `円Oの外部の点 P から接線 PT と割線 PAB を引いたとき、常に成り立つ関係式はどれ？`,
+        svg: `
+          <circle cx="255" cy="155" r="82" class="svg-circle"/>
+          <line x1="78" y1="155" x2="335" y2="132" class="svg-line"/>
+          <line x1="78" y1="155" x2="225" y2="232" class="svg-line"/>
+          <circle cx="78" cy="155" r="5" class="svg-pt-center"/>
+          <circle cx="174" cy="146" r="5" class="svg-pt"/>
+          <circle cx="335" cy="132" r="5" class="svg-pt"/>
+          <circle cx="225" cy="232" r="5" class="svg-pt"/>
+          <text x="64" y="160" class="svg-label-center">P</text>
+          <text x="170" y="134" class="svg-label-pt">A</text>
+          <text x="342" y="132" class="svg-label-pt">B</text>
+          <text x="225" y="252" text-anchor="middle" class="svg-label-pt">T</text>
+        `,
+        options: [
+          { label: `PA · PB = PT²`, correct: true },
+          { label: `PA · AB = PT²`, correct: false },
+          { label: `PA + PB = 2PT`, correct: false },
+          { label: `PB² − PA² = PT²`, correct: false }
+        ],
+        hint: `接点 T は2つの交点が1点に重なった場所なので、PA · PB = PT · PT = PT² になります。`,
+        explanation: `方べきの定理の接線パターンより、PA · PB = PT² が常に成り立ちます。`
+      }
+    ]
+  },
+  {
+    id: 3,
+    label: `STEP 04`,
+    title: `方べき定理の逆＆総合応用`,
+    questions: [
+      {
+        id: `pp4_1`,
+        title: `方べき定理の逆：4点が同一円周上にあるか判定！`,
+        prompt: `2つの線分 AB と CD が点 P で交わり、PA = 3、PB = 8、PC = 4 です。4点 A, B, C, D が1つの円周上にあるとき、PD の長さはいくら？`,
+        svg: `
+          <circle cx="205" cy="155" r="88" stroke="#c3c6d9" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+          <line x1="125" y1="122" x2="285" y2="188" class="svg-chord"/>
+          <line x1="168" y1="234" x2="242" y2="76" class="svg-chord"/>
+          <circle cx="205" cy="155" r="5" class="svg-pt-center"/>
+          <circle cx="125" cy="122" r="5" class="svg-pt"/>
+          <circle cx="285" cy="188" r="5" class="svg-pt"/>
+          <circle cx="168" cy="234" r="5" class="svg-pt"/>
+          <circle cx="242" cy="76" r="5" class="svg-pt"/>
+          <text x="190" y="172" class="svg-label-center">P</text>
+          <text x="110" y="122" class="svg-label-pt">A</text>
+          <text x="294" y="194" class="svg-label-pt">B</text>
+          <text x="155" y="246" class="svg-label-pt">C</text>
+          <text x="248" y="68" class="svg-label-pt">D</text>
+        `,
+        options: [
+          { label: `PD = 6`, correct: true },
+          { label: `PD = 7`, correct: false },
+          { label: `PD = 9`, correct: false },
+          { label: `PD = 1.5`, correct: false }
+        ],
+        hint: `4点 A, B, C, D が同一円周上にある条件は PA · PB = PC · PD です。`,
+        explanation: `方べき定理の逆より、3 × 8 = 4 × PD → 4 × PD = 24 → PD = 6 のとき、4点 A, B, C, D は同一円周上にあります。`
+      },
+      {
+        id: `pp4_2`,
+        title: `延長上で交わる4点の共円条件`,
+        prompt: `半直線 PAB と半直線 PCD において、PA = 4、AB = 8、PC = 6、CD = x とします。4点 A, B, C, D が1つの円周上にあるとき、x の値はいくら？`,
+        svg: `
+          <circle cx="255" cy="155" r="82" stroke="#c3c6d9" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+          <line x1="78" y1="155" x2="328" y2="118" class="svg-line"/>
+          <line x1="78" y1="155" x2="322" y2="202" class="svg-line"/>
+          <circle cx="78" cy="155" r="5" class="svg-pt-center"/>
+          <circle cx="176" cy="140" r="5" class="svg-pt"/>
+          <circle cx="328" cy="118" r="5" class="svg-pt"/>
+          <circle cx="182" cy="175" r="5" class="svg-pt"/>
+          <circle cx="322" cy="202" r="5" class="svg-pt"/>
+          <text x="64" y="160" class="svg-label-center">P</text>
+          <text x="172" y="128" class="svg-label-pt">A</text>
+          <text x="336" y="118" class="svg-label-pt">B</text>
+          <text x="178" y="196" class="svg-label-pt">C</text>
+          <text x="330" y="208" class="svg-label-pt">D</text>
+        `,
+        options: [
+          { label: `x = 2`, correct: true },
+          { label: `x = 8`, correct: false },
+          { label: `x = 4`, correct: false },
+          { label: `x = 16/3`, correct: false }
+        ],
+        hint: `PB = 4 + 8 = 12、PD = 6 + x。4 × 12 = 6(6 + x) を解こう！`,
+        explanation: `方べき定理の逆より 4 × (4 + 8) = 6 × (6 + x) → 48 = 36 + 6x → 6x = 12 → x = 2 です。`
+      },
+      {
+        id: `pp4_3`,
+        title: `2つの円の共通弦の延長から引いた2本の接線`,
+        prompt: `2つの円が2点 A, B で交わり、直線 AB 上の点 P からそれぞれの円に引いた接線の接点を T, T' とします。PT = 7 のとき、PT' の長さはいくら？`,
+        svg: `
+          <circle cx="175" cy="175" r="68" class="svg-circle"/>
+          <circle cx="255" cy="175" r="56" class="svg-circle"/>
+          <line x1="220" y1="45" x2="220" y2="255" class="svg-line"/>
+          <line x1="220" y1="45" x2="112" y2="148" class="svg-highlight"/>
+          <line x1="220" y1="45" x2="306" y2="150" class="svg-highlight"/>
+          <circle cx="220" cy="45" r="5" class="svg-pt-center"/>
+          <circle cx="220" cy="124" r="5" class="svg-pt"/>
+          <circle cx="220" cy="226" r="5" class="svg-pt"/>
+          <circle cx="112" cy="148" r="5" class="svg-pt"/>
+          <circle cx="306" cy="150" r="5" class="svg-pt"/>
+          <text x="234" y="48" class="svg-label-center">P</text>
+          <text x="232" y="124" class="svg-label-pt">A</text>
+          <text x="232" y="236" class="svg-label-pt">B</text>
+          <text x="98" y="148" class="svg-label-pt">T</text>
+          <text x="314" y="150" class="svg-label-pt">T'</text>
+        `,
+        options: [
+          { label: `PT' = 7`, correct: true },
+          { label: `PT' = 14`, correct: false },
+          { label: `PT' = 3.5`, correct: false },
+          { label: `2円の半径が分からないと決まらない`, correct: false }
+        ],
+        hint: `左の円でも右の円でも、同じ割線 PAB を使うので PT² = PA · PB かつ PT'² = PA · PB になります！`,
+        explanation: `左の円より PT² = PA · PB、右の円より PT'² = PA · PB。よって PT'² = PT² となり、PT' = PT = 7（常に等しい！）です。`
+      },
+      {
+        id: `pp4_4`,
+        title: `接線の判定（方べき定理の逆の接線版）`,
+        prompt: `半直線 PAB 上に PA = 4、AB = 5 となる2点 A, B があり、半直線上にない点 T について PT = 6 です。直線 PT と 3点 A, B, T を通る円の位置関係は？`,
+        svg: `
+          <circle cx="255" cy="155" r="82" stroke="#c3c6d9" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+          <line x1="78" y1="155" x2="335" y2="132" class="svg-line"/>
+          <line x1="78" y1="155" x2="225" y2="232" class="svg-line"/>
+          <circle cx="78" cy="155" r="5" class="svg-pt-center"/>
+          <circle cx="174" cy="146" r="5" class="svg-pt"/>
+          <circle cx="335" cy="132" r="5" class="svg-pt"/>
+          <circle cx="225" cy="232" r="5" class="svg-pt"/>
+          <text x="64" y="160" class="svg-label-center">P</text>
+          <text x="170" y="134" class="svg-label-pt">A</text>
+          <text x="342" y="132" class="svg-label-pt">B</text>
+          <text x="225" y="252" text-anchor="middle" class="svg-label-pt">T</text>
+        `,
+        options: [
+          { label: `直線 PT は3点 A, B, T を通る円に点 T で接する`, correct: true },
+          { label: `直線 PT は円の中心を通る`, correct: false },
+          { label: `直線 PT と円は T 以外の点でも交わる`, correct: false },
+          { label: `この条件だけでは位置関係は決まらない`, correct: false }
+        ],
+        hint: `PA · PB = 4 × (4 + 5) = 36、PT² = 6² = 36 で両辺が一致しています！`,
+        explanation: `PA · PB = 4 × 9 = 36 かつ PT² = 6² = 36 より PA · PB = PT² が成り立つため、方べき定理の逆から直線 PT は3点 A, B, T を通る円に点 T で接します。`
+      },
+      {
+        id: `pp4_5`,
+        title: `最終問題：2つの円の割線と弦の連鎖`,
+        prompt: `2つの円が2点 A, B で交わり、直線 AB 上の点 P から左の円に割線 PCD、右の円に割線 PEF を引きました。PC = 4、CD = 5、PE = 3 のとき、弦 EF の長さ x を求めよ。`,
+        svg: `
+          <circle cx="170" cy="175" r="68" class="svg-circle"/>
+          <circle cx="255" cy="175" r="60" class="svg-circle"/>
+          <line x1="216" y1="45" x2="216" y2="255" class="svg-line"/>
+          <line x1="216" y1="45" x2="112" y2="212" class="svg-line"/>
+          <line x1="216" y1="45" x2="305" y2="208" class="svg-line"/>
+          <circle cx="216" cy="45" r="5" class="svg-pt-center"/>
+          <circle cx="216" cy="126" r="5" class="svg-pt"/>
+          <circle cx="216" cy="224" r="5" class="svg-pt"/>
+          <circle cx="163" cy="130" r="5" class="svg-pt"/>
+          <circle cx="112" cy="212" r="5" class="svg-pt"/>
+          <circle cx="264" cy="132" r="5" class="svg-pt"/>
+          <circle cx="305" cy="208" r="5" class="svg-pt"/>
+          <text x="230" y="48" class="svg-label-center">P</text>
+          <text x="228" y="126" class="svg-label-pt">A</text>
+          <text x="228" y="234" class="svg-label-pt">B</text>
+          <text x="148" y="126" class="svg-label-pt">C</text>
+          <text x="98" y="220" class="svg-label-pt">D</text>
+          <text x="275" y="130" class="svg-label-pt">E</text>
+          <text x="314" y="216" class="svg-label-pt">F</text>
+        `,
+        options: [
+          { label: `x = 9`, correct: true },
+          { label: `x = 12`, correct: false },
+          { label: `x = 6`, correct: false },
+          { label: `x = 20/3`, correct: false }
+        ],
+        hint: `共通の橋渡しは PA · PB！左の円から PA · PB = PC · PD = 4 × (4 + 5) = 36 なので、右の円でも PE · PF = 36 になります。`,
+        explanation: `左の円より PA · PB = 4 × (4 + 5) = 36。右の円より PA · PB = PE · PF = 3(3 + x)。よって 3(3 + x) = 36 → 3 + x = 12 → x = 9 です。全20問完全制覇おめでとう！`
+      }
+    ]
+  }
+];
+
+const appState = { stageIdx: 0, questionIdx: 0, results: {}, hintOpen: false, refOpen: true, optionOrders: {} };
+
+function shuffledIndices(n) {
+  const arr = Array.from({ length: n }, (_, i) => i);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function buildOptionOrders() {
+  STAGES.forEach(s => s.questions.forEach(q => { appState.optionOrders[q.id] = shuffledIndices(q.options.length); }));
+}
+function getCurrentStage() { return STAGES[appState.stageIdx]; }
+function getCurrentQuestion() { return getCurrentStage().questions[appState.questionIdx]; }
+
+function renderAll() {
+  const st = getCurrentStage();
+  const q = getCurrentQuestion();
+  const res = appState.results[q.id];
+
+  let totalCleared = 0;
+  STAGES.forEach((stage, i) => {
+    const cleared = stage.questions.filter(sq => appState.results[sq.id]?.status === 'correct').length;
+    totalCleared += cleared;
+    const card = document.getElementById(`stage-btn-${i}`);
+    const pill = document.getElementById(`stage-pill-${i}`);
+    card.classList.toggle('is-active', i === appState.stageIdx);
+    card.classList.toggle('is-complete', cleared === stage.questions.length);
+    pill.textContent = `${cleared} / ${stage.questions.length}`;
+  });
+
+  document.getElementById('total-cleared').textContent = `${totalCleared} / 20`;
+  document.getElementById('total-score').textContent = `${totalCleared * 5} / 100点`;
+  document.getElementById('current-step-label').textContent = st.label;
+
+  const dotsEl = document.getElementById('q-dots-container');
+  dotsEl.innerHTML = '';
+  st.questions.forEach((sq, i) => {
+    const sr = appState.results[sq.id];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'q-dot';
+    if (i === appState.questionIdx) btn.classList.add('is-current');
+    if (sr?.status === 'correct') btn.classList.add('is-correct');
+    else if (sr?.status === 'wrong') btn.classList.add('is-wrong');
+    btn.textContent = `Q${i + 1}${sr?.status === 'correct' ? ' ✓' : (sr?.status === 'wrong' ? ' !' : '')}`;
+    btn.onclick = () => { appState.questionIdx = i; appState.hintOpen = false; renderAll(); };
+    dotsEl.appendChild(btn);
+  });
+
+  document.getElementById('q-index-badge').textContent = `${st.label} · Q${appState.questionIdx + 1} / ${st.questions.length}`;
+  document.getElementById('q-title').textContent = q.title;
+  document.getElementById('q-prompt').textContent = q.prompt;
+  document.getElementById('geo-svg').innerHTML = q.svg;
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  const useTwoCol = q.options.every(opt => opt.label.length <= 16);
+  grid.classList.toggle('two-col', useTwoCol);
+  const isSolved = res?.status === 'correct';
+  const letters = ['A', 'B', 'C', 'D'];
+  appState.optionOrders[q.id].forEach((origIdx, dispIdx) => {
+    const opt = q.options[origIdx];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'option-btn';
+    if (res?.selectedIdx === origIdx) btn.classList.add(opt.correct ? 'is-correct' : 'is-wrong');
+    else if (isSolved && opt.correct) btn.classList.add('is-correct');
+    btn.disabled = isSolved;
+    btn.innerHTML = `<span class="option-key">${letters[dispIdx]}</span><span class="option-body">${opt.label}</span>`;
+    btn.onclick = () => {
+      appState.results[q.id] = { status: opt.correct ? 'correct' : 'wrong', selectedIdx: origIdx };
+      renderAll();
+    };
+    grid.appendChild(btn);
+  });
+
+  const hintBox = document.getElementById('hint-box');
+  const hintBtn = document.getElementById('btn-hint');
+  hintBox.style.display = appState.hintOpen ? 'block' : 'none';
+  hintBox.textContent = q.hint;
+  hintBtn.textContent = appState.hintOpen ? 'ヒントを隠す' : 'ヒントを見る';
+
+  const fbBox = document.getElementById('feedback-box');
+  const fbHead = document.getElementById('feedback-head');
+  const fbText = document.getElementById('feedback-text');
+  const nextBtn = document.getElementById('btn-next-q');
+  if (!res) {
+    fbBox.style.display = 'none';
+  } else {
+    fbBox.style.display = 'block';
+    fbBox.classList.remove('is-correct', 'is-wrong');
+    if (res.status === 'correct') {
+      fbBox.classList.add('is-correct');
+      fbHead.textContent = '正解！（+5点）';
+      fbText.textContent = q.explanation;
+      const isLastAll = appState.stageIdx === STAGES.length - 1 && appState.questionIdx === st.questions.length - 1;
+      nextBtn.style.display = isLastAll ? 'none' : 'inline-flex';
+      nextBtn.textContent = appState.questionIdx < st.questions.length - 1 ? '次の問題へ →' : '次のステップへ →';
+    } else {
+      fbBox.classList.add('is-wrong');
+      fbHead.textContent = 'おしい！もう一度確認しよう';
+      fbText.textContent = 'ヒントや図の基準点 P からの距離を確認して、別の選択肢を選んでみよう。';
+      nextBtn.style.display = 'none';
+    }
+  }
+
+  const banner = document.getElementById('stage-summary-banner');
+  const allStageCleared = st.questions.every(sq => appState.results[sq.id]?.status === 'correct');
+  if (!allStageCleared) {
+    banner.style.display = 'none';
+  } else {
+    banner.style.display = 'grid';
+    const all20 = STAGES.every(s => s.questions.every(sq => appState.results[sq.id]?.status === 'correct'));
+    if (all20) {
+      document.getElementById('summary-badge').textContent = 'ALL MASTERED · 100点満点';
+      document.getElementById('summary-title').textContent = '全4ステップ（20問）完全制覇！100点満点！';
+      document.getElementById('summary-body').textContent = '調布北高、完全制覇おめでとう！「方べき定理」の重要パターンをすべてマスターしました。';
+      document.getElementById('btn-summary-next').style.display = 'none';
+    } else if (appState.stageIdx < STAGES.length - 1) {
+      document.getElementById('summary-badge').textContent = `${st.label} CLEAR`;
+      document.getElementById('summary-title').textContent = `${st.label}「${st.title}」クリア！`;
+      document.getElementById('summary-body').textContent = 'このステップの5問をすべてマスターしました（25点獲得）。次のステップへ進みましょう。';
+      document.getElementById('btn-summary-next').style.display = 'inline-flex';
+    } else {
+      document.getElementById('summary-badge').textContent = `${st.label} CLEAR`;
+      document.getElementById('summary-title').textContent = `${st.label} クリア！`;
+      document.getElementById('summary-body').textContent = '上のステップカードから未クリアのステップにも挑戦して全問制覇を目指そう。';
+      document.getElementById('btn-summary-next').style.display = 'none';
+    }
+  }
+
+  const refSec = document.getElementById('ref-section');
+  const refBtn = document.getElementById('btn-toggle-ref');
+  refSec.style.display = appState.refOpen ? 'grid' : 'none';
+  refBtn.textContent = appState.refOpen ? '早見表を閉じる' : '早見表を見る';
+}
+
+STAGES.forEach((_, i) => {
+  document.getElementById(`stage-btn-${i}`).onclick = () => { appState.stageIdx = i; appState.questionIdx = 0; appState.hintOpen = false; renderAll(); };
+});
+document.getElementById('btn-hint').onclick = () => { appState.hintOpen = !appState.hintOpen; renderAll(); };
+document.getElementById('btn-next-q').onclick = () => {
+  const st = getCurrentStage();
+  if (appState.questionIdx < st.questions.length - 1) { appState.questionIdx++; appState.hintOpen = false; }
+  else if (appState.stageIdx < STAGES.length - 1) { appState.stageIdx++; appState.questionIdx = 0; appState.hintOpen = false; }
+  renderAll();
+};
+document.getElementById('btn-summary-next').onclick = () => {
+  if (appState.stageIdx < STAGES.length - 1) { appState.stageIdx++; appState.questionIdx = 0; appState.hintOpen = false; renderAll(); }
+};
+document.getElementById('btn-toggle-ref').onclick = () => {
+  appState.refOpen = !appState.refOpen; renderAll();
+  if (appState.refOpen) document.getElementById('ref-section').scrollIntoView({ behavior: 'smooth' });
+};
+document.getElementById('btn-reset').onclick = function() {
+  if (this.dataset.armed !== 'true') {
+    this.dataset.armed = 'true'; this.textContent = 'もう一度押して確定';
+    setTimeout(() => { this.dataset.armed = 'false'; this.textContent = '進捗をリセット'; }, 3500);
+    return;
+  }
+  this.dataset.armed = 'false'; this.textContent = '進捗をリセット';
+  appState.results = {}; appState.stageIdx = 0; appState.questionIdx = 0; appState.hintOpen = false;
+  buildOptionOrders(); renderAll();
+};
+
+buildOptionOrders();
+renderAll();
+</script>
+</body>
+</html>
