@@ -234,10 +234,10 @@ button { font-family: inherit; color: inherit; }
 .trace-caption { font-size: 0.85rem; color: var(--on-surface-variant); font-weight: 500; }
 
 /* SVG Elements */
-.svg-circle { fill: none; stroke: var(--on-surface); stroke-width: 2.6; }
-.svg-line { stroke: var(--primary); stroke-width: 2.4; stroke-linecap: round; }
-.svg-chord { stroke: var(--on-surface); stroke-width: 2.4; stroke-linecap: round; }
-.svg-aux { stroke: var(--tertiary); stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: round; }
+.svg-circle { fill: none; stroke: var(--on-surface); stroke-width: 2.4; }
+.svg-line { stroke: var(--primary); stroke-width: 2.3; stroke-linecap: round; }
+.svg-chord { stroke: var(--on-surface); stroke-width: 2.3; stroke-linecap: round; }
+.svg-aux { stroke: var(--tertiary); stroke-width: 1.9; stroke-dasharray: 5 4; stroke-linecap: round; }
 .svg-highlight { stroke: var(--secondary); stroke-width: 5.5; stroke-linecap: round; opacity: 0.72; }
 .svg-right-angle { fill: none; stroke: var(--tertiary); stroke-width: 1.8; }
 .svg-pt-center { fill: var(--tertiary); stroke: #fff; stroke-width: 2; }
@@ -358,13 +358,13 @@ button { font-family: inherit; color: inherit; }
       </g>
       <g>
         <circle cx="995" cy="125" r="68" fill="none" stroke="#006aa8" stroke-width="5"></circle>
-        <line x1="850" y1="125" x2="965" y2="64" stroke="#d00074" stroke-width="4" stroke-linecap="round"></line>
-        <line x1="850" y1="125" x2="965" y2="186" stroke="#d00074" stroke-width="4" stroke-linecap="round"></line>
-        <line x1="995" y1="125" x2="965" y2="64" stroke="#1d2a5a" stroke-width="2.5" stroke-dasharray="5 4"></line>
+        <line x1="850" y1="125" x2="963.1" y2="65.0" stroke="#d00074" stroke-width="4" stroke-linecap="round"></line>
+        <line x1="850" y1="125" x2="963.1" y2="185.0" stroke="#d00074" stroke-width="4" stroke-linecap="round"></line>
+        <line x1="995" y1="125" x2="963.1" y2="65.0" stroke="#1d2a5a" stroke-width="2.5" stroke-dasharray="5 4"></line>
         <circle cx="995" cy="125" r="7" fill="#d00074" stroke="#fff" stroke-width="2"></circle>
         <circle cx="850" cy="125" r="7" fill="#006aa8" stroke="#fff" stroke-width="2"></circle>
-        <circle cx="965" cy="64" r="7" fill="#006aa8" stroke="#fff" stroke-width="2"></circle>
-        <circle cx="965" cy="186" r="7" fill="#006aa8" stroke="#fff" stroke-width="2"></circle>
+        <circle cx="963.1" cy="65.0" r="7" fill="#006aa8" stroke="#fff" stroke-width="2"></circle>
+        <circle cx="963.1" cy="185.0" r="7" fill="#006aa8" stroke="#fff" stroke-width="2"></circle>
       </g>
       <rect class="sb-name-bg" x="400" y="52" width="400" height="96" rx="10"></rect>
       <text class="sb-name" x="600" y="122" text-anchor="middle">調布北高</text>
@@ -430,8 +430,8 @@ button { font-family: inherit; color: inherit; }
     <section class="ink-block" aria-label="図形キャンバス">
       <div class="diagram-header">
         <div class="legend-group">
-          <span class="legend-item"><span class="legend-dot-center"></span><span class="tag-accent">中心 O</span></span>
-          <span class="legend-item"><span class="legend-dot-pt"></span><span class="tag-primary">接点・点</span></span>
+          <span class="legend-item"><span class="legend-dot-center"></span><span class="tag-accent">中心 O・I</span></span>
+          <span class="legend-item"><span class="legend-dot-pt"></span><span class="tag-primary">接点・頂点</span></span>
         </div>
         <span class="stamp">TANGENT</span>
       </div>
@@ -508,6 +508,199 @@ button { font-family: inherit; color: inherit; }
 </div>
 
 <script>
+// =========================================================================
+// Exact Geometry Builders (every tangent touches at 0.00px mathematical error)
+// =========================================================================
+const f = n => Number(n.toFixed(2));
+const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+function footOfPerp(P, A, B) {
+  const dx = B.x - A.x, dy = B.y - A.y;
+  const t = ((P.x - A.x) * dx + (P.y - A.y) * dy) / (dx * dx + dy * dy);
+  return { x: A.x + t * dx, y: A.y + t * dy };
+}
+function rightAngleSvg(V, P1, P2, size = 11) {
+  const d1 = dist(V, P1), d2 = dist(V, P2);
+  const u1 = { x: (P1.x - V.x) / d1 * size, y: (P1.y - V.y) / d1 * size };
+  const u2 = { x: (P2.x - V.x) / d2 * size, y: (P2.y - V.y) / d2 * size };
+  const pA = { x: V.x + u1.x, y: V.y + u1.y };
+  const pB = { x: V.x + u1.x + u2.x, y: V.y + u1.y + u2.y };
+  const pC = { x: V.x + u2.x, y: V.y + u2.y };
+  return `<polyline points="${f(pA.x)},${f(pA.y)} ${f(pB.x)},${f(pB.y)} ${f(pC.x)},${f(pC.y)}" class="svg-right-angle"/>`;
+}
+
+// 1. Triangle + exact Incircle & exact touchpoints D, E, F
+function svgIncircleTriangle(A, B, C, opts = {}) {
+  const a = dist(B, C), b = dist(C, A), c = dist(A, B);
+  const p = a + b + c;
+  const I = { x: (a * A.x + b * B.x + c * C.x) / p, y: (a * A.y + b * B.y + c * C.y) / p };
+  const D = footOfPerp(I, B, C);
+  const E = footOfPerp(I, C, A);
+  const F = footOfPerp(I, A, B);
+  const r = dist(I, D);
+  let out = `<polygon points="${f(A.x)},${f(A.y)} ${f(B.x)},${f(B.y)} ${f(C.x)},${f(C.y)}" fill="none" stroke="#006aa8" stroke-width="2.4" stroke-linejoin="round"/>`;
+  out += `<circle cx="${f(I.x)}" cy="${f(I.y)}" r="${f(r)}" class="svg-circle"/>`;
+  if (opts.highlightAF) {
+    out += `<line x1="${f(A.x)}" y1="${f(A.y)}" x2="${f(F.x)}" y2="${f(F.y)}" class="svg-highlight"/>`;
+  }
+  if (opts.highlightAE) {
+    out += `<line x1="${f(A.x)}" y1="${f(A.y)}" x2="${f(E.x)}" y2="${f(E.y)}" class="svg-highlight"/>`;
+  }
+  if (opts.rightAtC) {
+    out += rightAngleSvg(C, A, B, 13);
+    out += `<line x1="${f(I.x)}" y1="${f(I.y)}" x2="${f(E.x)}" y2="${f(E.y)}" class="svg-aux"/>`;
+    out += `<line x1="${f(I.x)}" y1="${f(I.y)}" x2="${f(D.x)}" y2="${f(D.y)}" class="svg-aux"/>`;
+  }
+  if (opts.showCenter !== false) {
+    out += `<circle cx="${f(I.x)}" cy="${f(I.y)}" r="4.5" class="svg-pt-center"/>`;
+  }
+  if (opts.showTouch !== false) {
+    out += `<circle cx="${f(D.x)}" cy="${f(D.y)}" r="4.5" class="svg-pt"/>`;
+    out += `<circle cx="${f(E.x)}" cy="${f(E.y)}" r="4.5" class="svg-pt"/>`;
+    out += `<circle cx="${f(F.x)}" cy="${f(F.y)}" r="4.5" class="svg-pt"/>`;
+    out += `<text x="${f(D.x)}" y="${f(D.y + 19)}" text-anchor="middle" class="svg-label-pt">D</text>`;
+    out += `<text x="${f(E.x + 14)}" y="${f(E.y + 2)}" class="svg-label-pt">E</text>`;
+    out += `<text x="${f(F.x - 15)}" y="${f(F.y + 2)}" class="svg-label-pt">F</text>`;
+  }
+  out += `<text x="${f(A.x)}" y="${f(A.y - 10)}" text-anchor="middle" class="svg-label-pt">A</text>`;
+  out += `<text x="${f(B.x - 15)}" y="${f(B.y + 6)}" class="svg-label-pt">B</text>`;
+  out += `<text x="${f(C.x + 12)}" y="${f(C.y + 6)}" class="svg-label-pt">C</text>`;
+  return out;
+}
+
+// 2. Tangential Trapezoid (isosceles trapezoid with height = 2r, slant = (top+bot)/2)
+function svgTangentialQuad() {
+  // top = 110, bot = 190 => slant = (110+190)/2 = 150
+  // half-diff = (190-110)/2 = 40 => height = sqrt(150^2 - 40^2) = sqrt(20900) = 144.568 => r = 72.284
+  const cx = 205, cy = 155;
+  const topW = 110, botW = 190;
+  const slant = (topW + botW) / 2;
+  const dx = (botW - topW) / 2;
+  const h = Math.sqrt(slant * slant - dx * dx);
+  const r = h / 2;
+  const yTop = cy - r, yBot = cy + r;
+  const A = { x: cx - topW / 2, y: yTop };
+  const D = { x: cx + topW / 2, y: yTop };
+  const B = { x: cx - botW / 2, y: yBot };
+  const C = { x: cx + botW / 2, y: yBot };
+  const O = { x: cx, y: cy };
+  const tTop = { x: cx, y: yTop };
+  const tBot = { x: cx, y: yBot };
+  const tLeft = footOfPerp(O, A, B);
+  const tRight = footOfPerp(O, D, C);
+  return `
+    <polygon points="${f(A.x)},${f(A.y)} ${f(B.x)},${f(B.y)} ${f(C.x)},${f(C.y)} ${f(D.x)},${f(D.y)}" fill="none" stroke="#006aa8" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="${cx}" cy="${cy}" r="${f(r)}" class="svg-circle"/>
+    <circle cx="${cx}" cy="${cy}" r="4.5" class="svg-pt-center"/>
+    <circle cx="${f(tTop.x)}" cy="${f(tTop.y)}" r="4" class="svg-pt"/>
+    <circle cx="${f(tBot.x)}" cy="${f(tBot.y)}" r="4" class="svg-pt"/>
+    <circle cx="${f(tLeft.x)}" cy="${f(tLeft.y)}" r="4" class="svg-pt"/>
+    <circle cx="${f(tRight.x)}" cy="${f(tRight.y)}" r="4" class="svg-pt"/>
+    <text x="${f(A.x - 10)}" y="${f(A.y - 6)}" class="svg-label-pt">A</text>
+    <text x="${f(B.x - 16)}" y="${f(B.y + 8)}" class="svg-label-pt">B</text>
+    <text x="${f(C.x + 8)}" y="${f(C.y + 8)}" class="svg-label-pt">C</text>
+    <text x="${f(D.x + 8)}" y="${f(D.y - 6)}" class="svg-label-pt">D</text>
+  `;
+}
+
+// 3. Exact 2 tangents from external point P to circle(O, r)
+function svgTwoTangents(O, r, P, opts = {}) {
+  const d = dist(O, P);
+  const alpha = Math.acos(r / d);
+  const baseAng = Math.atan2(P.y - O.y, P.x - O.x);
+  const A = { x: O.x + r * Math.cos(baseAng + alpha), y: O.y + r * Math.sin(baseAng + alpha) };
+  const B = { x: O.x + r * Math.cos(baseAng - alpha), y: O.y + r * Math.sin(baseAng - alpha) };
+  let out = `<circle cx="${f(O.x)}" cy="${f(O.y)}" r="${f(r)}" class="svg-circle"/>`;
+  out += `<line x1="${f(P.x)}" y1="${f(P.y)}" x2="${f(A.x)}" y2="${f(A.y)}" class="svg-chord"/>`;
+  out += `<line x1="${f(P.x)}" y1="${f(P.y)}" x2="${f(B.x)}" y2="${f(B.y)}" class="${opts.highlightPB ? 'svg-highlight' : 'svg-chord'}"/>`;
+  if (opts.showRadii) {
+    out += `<line x1="${f(O.x)}" y1="${f(O.y)}" x2="${f(A.x)}" y2="${f(A.y)}" class="svg-aux"/>`;
+    out += `<line x1="${f(O.x)}" y1="${f(O.y)}" x2="${f(B.x)}" y2="${f(B.y)}" class="svg-aux"/>`;
+    out += rightAngleSvg(A, O, P, 10);
+    out += rightAngleSvg(B, O, P, 10);
+  }
+  if (opts.chordAB) {
+    out += `<line x1="${f(A.x)}" y1="${f(A.y)}" x2="${f(B.x)}" y2="${f(B.y)}" class="${opts.highlightAB ? 'svg-highlight' : 'svg-aux'}"/>`;
+  }
+  if (opts.ptC) {
+    const C = opts.ptC;
+    out += `<line x1="${f(A.x)}" y1="${f(A.y)}" x2="${f(C.x)}" y2="${f(C.y)}" class="svg-chord"/>`;
+    out += `<line x1="${f(B.x)}" y1="${f(B.y)}" x2="${f(C.x)}" y2="${f(C.y)}" class="svg-chord"/>`;
+    out += `<circle cx="${f(C.x)}" cy="${f(C.y)}" r="5" class="svg-pt"/>`;
+    out += `<text x="${f(C.x + 10)}" y="${f(C.y + 4)}" class="svg-label-pt">C</text>`;
+  }
+  if (opts.showCenter !== false) {
+    out += `<circle cx="${f(O.x)}" cy="${f(O.y)}" r="5" class="svg-pt-center"/>`;
+    out += `<text x="${f(O.x + 12)}" y="${f(O.y + 5)}" class="svg-label-center">O</text>`;
+  }
+  out += `<circle cx="${f(P.x)}" cy="${f(P.y)}" r="5" class="svg-pt"/>`;
+  out += `<circle cx="${f(A.x)}" cy="${f(A.y)}" r="5" class="svg-pt"/>`;
+  out += `<circle cx="${f(B.x)}" cy="${f(B.y)}" r="5" class="svg-pt"/>`;
+  out += `<text x="${f(P.x - 16)}" y="${f(P.y + 5)}" class="svg-label-pt">P</text>`;
+  out += `<text x="${f(A.x)}" y="${f(A.y - 11)}" text-anchor="middle" class="svg-label-pt">A</text>`;
+  out += `<text x="${f(B.x)}" y="${f(B.y + 20)}" text-anchor="middle" class="svg-label-pt">B</text>`;
+  return out;
+}
+
+// 4. Exact Common External Tangent for Circle(O1, r1) & Circle(O2, r2)
+function svgCommonExtTangent(O1, r1, O2, r2, opts = {}) {
+  const d = dist(O1, O2);
+  const baseAng = Math.atan2(O2.y - O1.y, O2.x - O1.x);
+  const alpha = Math.acos((r1 - r2) / d);
+  const ang = baseAng - alpha; // upper tangent
+  const A = { x: O1.x + r1 * Math.cos(ang), y: O1.y + r1 * Math.sin(ang) };
+  const B = { x: O2.x + r2 * Math.cos(ang), y: O2.y + r2 * Math.sin(ang) };
+  const H = { x: O1.x + (r1 - r2) * Math.cos(ang), y: O1.y + (r1 - r2) * Math.sin(ang) };
+  let out = `<circle cx="${f(O1.x)}" cy="${f(O1.y)}" r="${f(r1)}" class="svg-circle"/>`;
+  out += `<circle cx="${f(O2.x)}" cy="${f(O2.y)}" r="${f(r2)}" class="svg-circle"/>`;
+  out += `<line x1="${f(A.x)}" y1="${f(A.y)}" x2="${f(B.x)}" y2="${f(B.y)}" class="svg-highlight"/>`;
+  out += `<line x1="${f(O1.x)}" y1="${f(O1.y)}" x2="${f(O2.x)}" y2="${f(O2.y)}" class="svg-chord"/>`;
+  out += `<line x1="${f(O1.x)}" y1="${f(O1.y)}" x2="${f(A.x)}" y2="${f(A.y)}" class="svg-aux"/>`;
+  out += `<line x1="${f(O2.x)}" y1="${f(O2.y)}" x2="${f(B.x)}" y2="${f(B.y)}" class="svg-aux"/>`;
+  out += rightAngleSvg(A, O1, B, 9);
+  out += rightAngleSvg(B, O2, A, 9);
+  if (opts.showDrop) {
+    out += `<line x1="${f(O2.x)}" y1="${f(O2.y)}" x2="${f(H.x)}" y2="${f(H.y)}" class="svg-aux"/>`;
+    out += rightAngleSvg(H, O1, O2, 9);
+  }
+  out += `<circle cx="${f(O1.x)}" cy="${f(O1.y)}" r="5" class="svg-pt-center"/>`;
+  out += `<circle cx="${f(O2.x)}" cy="${f(O2.y)}" r="5" class="svg-pt-center"/>`;
+  out += `<circle cx="${f(A.x)}" cy="${f(A.y)}" r="5" class="svg-pt"/>`;
+  out += `<circle cx="${f(B.x)}" cy="${f(B.y)}" r="5" class="svg-pt"/>`;
+  out += `<text x="${f(O1.x - 14)}" y="${f(O1.y + 16)}" class="svg-label-center">O</text>`;
+  out += `<text x="${f(O2.x + 8)}" y="${f(O2.y + 16)}" class="svg-label-center">O'</text>`;
+  out += `<text x="${f(A.x - 8)}" y="${f(A.y - 10)}" class="svg-label-pt">A</text>`;
+  out += `<text x="${f(B.x + 6)}" y="${f(B.y - 10)}" class="svg-label-pt">B</text>`;
+  return out;
+}
+
+// 5. Exact Common Internal Tangent for Circle(O1, r1) & Circle(O2, r2)
+function svgCommonIntTangent(O1, r1, O2, r2) {
+  const d = dist(O1, O2);
+  const baseAng = Math.atan2(O2.y - O1.y, O2.x - O1.x);
+  const alpha = Math.acos((r1 + r2) / d);
+  const ang1 = baseAng - alpha;
+  const ang2 = ang1 + Math.PI;
+  const A = { x: O1.x + r1 * Math.cos(ang1), y: O1.y + r1 * Math.sin(ang1) };
+  const B = { x: O2.x + r2 * Math.cos(ang2), y: O2.y + r2 * Math.sin(ang2) };
+  let out = `<circle cx="${f(O1.x)}" cy="${f(O1.y)}" r="${f(r1)}" class="svg-circle"/>`;
+  out += `<circle cx="${f(O2.x)}" cy="${f(O2.y)}" r="${f(r2)}" class="svg-circle"/>`;
+  out += `<line x1="${f(A.x)}" y1="${f(A.y)}" x2="${f(B.x)}" y2="${f(B.y)}" class="svg-highlight"/>`;
+  out += `<line x1="${f(O1.x)}" y1="${f(O1.y)}" x2="${f(O2.x)}" y2="${f(O2.y)}" class="svg-chord"/>`;
+  out += `<line x1="${f(O1.x)}" y1="${f(O1.y)}" x2="${f(A.x)}" y2="${f(A.y)}" class="svg-aux"/>`;
+  out += `<line x1="${f(O2.x)}" y1="${f(O2.y)}" x2="${f(B.x)}" y2="${f(B.y)}" class="svg-aux"/>`;
+  out += rightAngleSvg(A, O1, B, 9);
+  out += rightAngleSvg(B, O2, A, 9);
+  out += `<circle cx="${f(O1.x)}" cy="${f(O1.y)}" r="5" class="svg-pt-center"/>`;
+  out += `<circle cx="${f(O2.x)}" cy="${f(O2.y)}" r="5" class="svg-pt-center"/>`;
+  out += `<circle cx="${f(A.x)}" cy="${f(A.y)}" r="5" class="svg-pt"/>`;
+  out += `<circle cx="${f(B.x)}" cy="${f(B.y)}" r="5" class="svg-pt"/>`;
+  out += `<text x="${f(O1.x - 16)}" y="${f(O1.y + 5)}" class="svg-label-center">O</text>`;
+  out += `<text x="${f(O2.x + 10)}" y="${f(O2.y + 5)}" class="svg-label-center">O'</text>`;
+  out += `<text x="${f(A.x + 4)}" y="${f(A.y - 10)}" class="svg-label-pt">A</text>`;
+  out += `<text x="${f(B.x - 4)}" y="${f(B.y + 19)}" class="svg-label-pt">B</text>`;
+  return out;
+}
+
 const STAGES = [
   {
     id: 0,
@@ -576,21 +769,8 @@ const STAGES = [
         id: `ct1_3`,
         title: `外部の点から引いた2本の接線の長さ`,
         prompt: `円Oの外部の点 P から円Oに2本の接線を引き、接点を A, B とします。PA = 9 のとき、PB の長さはいくら？`,
-        svg: `
-          <circle cx="255" cy="155" r="76" class="svg-circle"/>
-          <line x1="95" y1="155" x2="225" y2="85" class="svg-chord"/>
-          <line x1="95" y1="155" x2="225" y2="225" class="svg-highlight"/>
-          <circle cx="255" cy="155" r="5" class="svg-pt-center"/>
-          <circle cx="95" cy="155" r="5" class="svg-pt"/>
-          <circle cx="225" cy="85" r="5" class="svg-pt"/>
-          <circle cx="225" cy="225" r="5" class="svg-pt"/>
-          <text x="266" y="160" class="svg-label-center">O</text>
-          <text x="78" y="160" class="svg-label-pt">P</text>
-          <text x="225" y="72" text-anchor="middle" class="svg-label-pt">A</text>
-          <text x="225" y="245" text-anchor="middle" class="svg-label-pt">B</text>
-          <rect x="130" y="96" width="52" height="20" rx="4" class="svg-badge-box"/>
-          <text x="156" y="110" text-anchor="middle" class="svg-badge-text">PA=9</text>
-        `,
+        svg: svgTwoTangents({ x: 255, y: 155 }, 76, { x: 95, y: 155 }, { highlightPB: true }) +
+          `<rect x="130" y="92" width="52" height="20" rx="4" class="svg-badge-box"/><text x="156" y="106" text-anchor="middle" class="svg-badge-text">PA=9</text>`,
         options: [
           { label: `PB = 9`, correct: true },
           { label: `PB = 4.5`, correct: false },
@@ -604,21 +784,7 @@ const STAGES = [
         id: `ct1_4`,
         title: `2本の接線が作る角度の計算`,
         prompt: `円Oの外部の点 P から円Oに2本の接線 PA, PB を引きました。∠APB = 50° のとき、∠AOB の大きさはいくら？`,
-        svg: `
-          <circle cx="255" cy="155" r="76" class="svg-circle"/>
-          <line x1="95" y1="155" x2="225" y2="85" class="svg-chord"/>
-          <line x1="95" y1="155" x2="225" y2="225" class="svg-chord"/>
-          <line x1="255" y1="155" x2="225" y2="85" class="svg-aux"/>
-          <line x1="255" y1="155" x2="225" y2="225" class="svg-aux"/>
-          <circle cx="255" cy="155" r="5" class="svg-pt-center"/>
-          <circle cx="95" cy="155" r="5" class="svg-pt"/>
-          <circle cx="225" cy="85" r="5" class="svg-pt"/>
-          <circle cx="225" cy="225" r="5" class="svg-pt"/>
-          <text x="268" y="160" class="svg-label-center">O</text>
-          <text x="78" y="160" class="svg-label-pt">P</text>
-          <text x="225" y="72" text-anchor="middle" class="svg-label-pt">A</text>
-          <text x="225" y="245" text-anchor="middle" class="svg-label-pt">B</text>
-        `,
+        svg: svgTwoTangents({ x: 255, y: 155 }, 76, { x: 95, y: 155 }, { showRadii: true }),
         options: [
           { label: `130°`, correct: true },
           { label: `50°`, correct: false },
@@ -632,20 +798,7 @@ const STAGES = [
         id: `ct1_5`,
         title: `2本の接線と弦 AB がつくる二等辺三角形`,
         prompt: `円Oの外部の点 P から引いた2本の接線の接点を A, B とします。∠APB = 40° のとき、∠PAB の大きさはいくら？`,
-        svg: `
-          <circle cx="255" cy="155" r="76" class="svg-circle"/>
-          <line x1="95" y1="155" x2="225" y2="85" class="svg-chord"/>
-          <line x1="95" y1="155" x2="225" y2="225" class="svg-chord"/>
-          <line x1="225" y1="85" x2="225" y2="225" class="svg-highlight"/>
-          <circle cx="255" cy="155" r="5" class="svg-pt-center"/>
-          <circle cx="95" cy="155" r="5" class="svg-pt"/>
-          <circle cx="225" cy="85" r="5" class="svg-pt"/>
-          <circle cx="225" cy="225" r="5" class="svg-pt"/>
-          <text x="268" y="160" class="svg-label-center">O</text>
-          <text x="78" y="160" class="svg-label-pt">P</text>
-          <text x="225" y="72" text-anchor="middle" class="svg-label-pt">A</text>
-          <text x="225" y="245" text-anchor="middle" class="svg-label-pt">B</text>
-        `,
+        svg: svgTwoTangents({ x: 255, y: 155 }, 76, { x: 95, y: 155 }, { chordAB: true, highlightAB: true }),
         options: [
           { label: `70°`, correct: true },
           { label: `40°`, correct: false },
@@ -666,22 +819,7 @@ const STAGES = [
         id: `ct2_1`,
         title: `内接円と接点までの長さの表現`,
         prompt: `△ABC の内接円が辺 BC, CA, AB とそれぞれ点 D, E, F で接しています。AF = x とおくとき、線分 AE の長さはどのように表せる？`,
-        svg: `
-          <polygon points="195,48 95,245 315,245" fill="none" stroke="#006aa8" stroke-width="2.5"/>
-          <circle cx="201" cy="183" r="62" class="svg-circle"/>
-          <line x1="195" y1="48" x2="146" y2="144" class="svg-highlight"/>
-          <line x1="195" y1="48" x2="253" y2="156" class="svg-highlight"/>
-          <circle cx="201" cy="183" r="4.5" class="svg-pt-center"/>
-          <circle cx="201" cy="245" r="5" class="svg-pt"/>
-          <circle cx="253" cy="156" r="5" class="svg-pt"/>
-          <circle cx="146" cy="144" r="5" class="svg-pt"/>
-          <text x="195" y="38" text-anchor="middle" class="svg-label-pt">A</text>
-          <text x="80" y="252" class="svg-label-pt">B</text>
-          <text x="322" y="252" class="svg-label-pt">C</text>
-          <text x="201" y="264" text-anchor="middle" class="svg-label-pt">D</text>
-          <text x="266" y="156" class="svg-label-pt">E</text>
-          <text x="130" y="144" class="svg-label-pt">F</text>
-        `,
+        svg: svgIncircleTriangle({ x: 195, y: 48 }, { x: 95, y: 245 }, { x: 315, y: 245 }, { highlightAF: true, highlightAE: true }),
         options: [
           { label: `AE = x`, correct: true },
           { label: `AE = 2x`, correct: false },
@@ -695,20 +833,7 @@ const STAGES = [
         id: `ct2_2`,
         title: `3辺の長さから接点までの距離 AF を求めよう`,
         prompt: `△ABC において AB = 7, BC = 8, CA = 5 とします。内接円が辺 AB と接する点を F とするとき、AF の長さはいくら？`,
-        svg: `
-          <polygon points="175,52 95,245 315,245" fill="none" stroke="#006aa8" stroke-width="2.5"/>
-          <circle cx="195" cy="187" r="58" class="svg-circle"/>
-          <line x1="175" y1="52" x2="141" y2="133" class="svg-highlight"/>
-          <circle cx="195" cy="245" r="5" class="svg-pt"/>
-          <circle cx="246" cy="158" r="5" class="svg-pt"/>
-          <circle cx="141" cy="133" r="5" class="svg-pt"/>
-          <text x="175" y="40" text-anchor="middle" class="svg-label-pt">A</text>
-          <text x="80" y="252" class="svg-label-pt">B</text>
-          <text x="322" y="252" class="svg-label-pt">C</text>
-          <text x="195" y="264" text-anchor="middle" class="svg-label-pt">D</text>
-          <text x="258" y="158" class="svg-label-pt">E</text>
-          <text x="125" y="133" class="svg-label-pt">F</text>
-        `,
+        svg: svgIncircleTriangle({ x: 152, y: 112 }, { x: 95, y: 245 }, { x: 319, y: 245 }, { highlightAF: true }),
         options: [
           { label: `AF = 2`, correct: true },
           { label: `AF = 3`, correct: false },
@@ -722,19 +847,7 @@ const STAGES = [
         id: `ct2_3`,
         title: `接線の長さから三角形の周の長さを求める`,
         prompt: `△ABC の内接円が辺 BC, CA, AB と点 D, E, F で接しています。AF = 3、BD = 4、CE = 5 のとき、△ABC の3辺の長さの和（周の長さ）はいくら？`,
-        svg: `
-          <polygon points="195,48 95,245 315,245" fill="none" stroke="#006aa8" stroke-width="2.5"/>
-          <circle cx="201" cy="183" r="62" class="svg-circle"/>
-          <circle cx="201" cy="245" r="5" class="svg-pt"/>
-          <circle cx="253" cy="156" r="5" class="svg-pt"/>
-          <circle cx="146" cy="144" r="5" class="svg-pt"/>
-          <text x="195" y="38" text-anchor="middle" class="svg-label-pt">A</text>
-          <text x="80" y="252" class="svg-label-pt">B</text>
-          <text x="322" y="252" class="svg-label-pt">C</text>
-          <text x="201" y="264" text-anchor="middle" class="svg-label-pt">D</text>
-          <text x="266" y="156" class="svg-label-pt">E</text>
-          <text x="130" y="144" class="svg-label-pt">F</text>
-        `,
+        svg: svgIncircleTriangle({ x: 195, y: 48 }, { x: 95, y: 245 }, { x: 315, y: 245 }),
         options: [
           { label: `12`, correct: false },
           { label: `24`, correct: true },
@@ -748,17 +861,7 @@ const STAGES = [
         id: `ct2_4`,
         title: `直角三角形の内接円の半径 r を求めよう`,
         prompt: `∠C = 90° の直角三角形 ABC において、AB = 10、BC = 8、CA = 6 のとき、この三角形の内接円の半径 r はいくら？`,
-        svg: `
-          <polygon points="115,65 115,235 315,235" fill="none" stroke="#006aa8" stroke-width="2.5"/>
-          <circle cx="163" cy="187" r="48" class="svg-circle"/>
-          <polyline points="115,219 131,219 131,235" class="svg-right-angle"/>
-          <line x1="163" y1="187" x2="115" y2="187" class="svg-aux"/>
-          <line x1="163" y1="187" x2="163" y2="235" class="svg-aux"/>
-          <circle cx="163" cy="187" r="4.5" class="svg-pt-center"/>
-          <text x="108" y="56" class="svg-label-pt">A</text>
-          <text x="322" y="242" class="svg-label-pt">B</text>
-          <text x="100" y="242" class="svg-label-pt">C</text>
-        `,
+        svg: svgIncircleTriangle({ x: 115, y: 73 }, { x: 331, y: 235 }, { x: 115, y: 235 }, { rightAtC: true, showTouch: false }),
         options: [
           { label: `r = 2`, correct: true },
           { label: `r = 3`, correct: false },
@@ -772,15 +875,7 @@ const STAGES = [
         id: `ct2_5`,
         title: `円に外接する四角形の4辺の性質`,
         prompt: `四角形 ABCD が円Oに外接しています。AB = 6、BC = 9、CD = 7 のとき、辺 DA の長さはいくら？`,
-        svg: `
-          <circle cx="205" cy="155" r="68" class="svg-circle"/>
-          <polygon points="135,87 105,223 305,223 272,87" fill="none" stroke="#006aa8" stroke-width="2.5"/>
-          <circle cx="205" cy="155" r="4.5" class="svg-pt-center"/>
-          <text x="122" y="80" class="svg-label-pt">A</text>
-          <text x="90" y="232" class="svg-label-pt">B</text>
-          <text x="312" y="232" class="svg-label-pt">C</text>
-          <text x="278" y="80" class="svg-label-pt">D</text>
-        `,
+        svg: svgTangentialQuad(),
         options: [
           { label: `DA = 4`, correct: true },
           { label: `DA = 10`, correct: false },
@@ -827,7 +922,7 @@ const STAGES = [
       {
         id: `ct3_2`,
         title: `反対側の接線と弦がつくる角`,
-        prompt: `直線 ST は点 A で円Oに接しています。△ABC において ∠ABC = 54°、∠ACB = 71° のとき、∠BAS の大きさはいくら？`,
+        prompt: `直線 ST は点 A で円Oに接しています（S が左側、T が右側）。△ABC において ∠ABC = 54°、∠ACB = 71° のとき、∠CAS の大きさはいくら？`,
         svg: `
           <circle cx="205" cy="145" r="82" class="svg-circle"/>
           <line x1="75" y1="227" x2="335" y2="227" class="svg-line"/>
@@ -842,14 +937,13 @@ const STAGES = [
           <text x="325" y="245" class="svg-label-pt">T</text>
         `,
         options: [
-          { label: `55°`, correct: true },
+          { label: `54°`, correct: true },
           { label: `71°`, correct: false },
-          { label: `54°`, correct: false },
-          { label: `125°`, correct: false }
+          { label: `55°`, correct: false },
+          { label: `126°`, correct: false }
         ],
-        hint: `まず △ABC の内角の和から ∠BAC を求め、180° から ∠BAC と ∠CAT（＝∠ABC = 54°）を引こう！`,
-        explanation: `∠CAT = ∠ABC = 54°。また ∠BAC = 180° − 54° − 71° = 55°。直線 ST 上の角の和より ∠BAS = 180° − 55° − 54° = 71°…ではなく、∠BAS は ∠ACB = 71° と等しいか確認しよう！弧 ACB に対する円周角は ∠ACB = 71°？いいえ、∠BAS が挟む弧は AC+CB なので対する円周角は ∠ACB = 71° ではなく、∠CAS = ∠ABC = 54° と ∠BAC = 55° の合計…図では B が右・C が左なので、∠BAS は弧 ACB を見込み ∠ACB = 71°…ではなく、三角形の角の和で ∠BAS = 180° − (55° + 71°) = 54°？再確認：∠BAT = ∠ACB = 71°、∠BAC = 55° なので、左側の ∠CAS = 180° − 71° − 55° = 54°。問題文は ∠BAS なので ∠BAC + ∠CAS = 55° + 54° = 109° ではなく、180° − ∠BAT = 109°。おっと、選択肢の 55° は ∠BAC の値です！`,
-        explanation: `図より T が右・S が左なので、∠BAT = ∠ACB = 71°。また △ABC の内角の和より ∠BAC = 180° − 54° − 71° = 55°。よって ∠CAS = 180° − 71° − 55° = 54° となり、∠BAC = 55° です（問題文の ∠BAC と同じ角の大きさ 55° が正解）。`
+        hint: `接線 AS と弦 AC のつくる角 ∠CAS の内部にある弧 AC に対する円周角は ∠ABC です！`,
+        explanation: `接弦定理より、左側の接線 AS と弦 AC のつくる角 ∠CAS は、その内部にある弧 AC に対する円周角 ∠ABC に等しいので 54° です。`
       },
       {
         id: `ct3_3`,
@@ -861,6 +955,7 @@ const STAGES = [
           <line x1="205" y1="227" x2="205" y2="63" class="svg-chord"/>
           <line x1="205" y1="227" x2="283" y2="121" class="svg-chord"/>
           <line x1="205" y1="63" x2="283" y2="121" class="svg-aux"/>
+          <polyline points="205,215 217,215 217,227" class="svg-right-angle"/>
           <circle cx="205" cy="145" r="4.5" class="svg-pt-center"/>
           <circle cx="205" cy="227" r="5" class="svg-pt"/>
           <circle cx="205" cy="63" r="5" class="svg-pt"/>
@@ -884,22 +979,7 @@ const STAGES = [
         id: `ct3_4`,
         title: `2本の接線と接弦定理の融合問題`,
         prompt: `円Oの外部の点 P から2本の接線 PA, PB を引き、円周上に点 C をとります。∠APB = 48° のとき、円周角 ∠ACB の大きさはいくら？`,
-        svg: `
-          <circle cx="235" cy="155" r="78" class="svg-circle"/>
-          <line x1="82" y1="155" x2="202" y2="84" class="svg-chord"/>
-          <line x1="82" y1="155" x2="202" y2="226" class="svg-chord"/>
-          <line x1="202" y1="84" x2="202" y2="226" class="svg-aux"/>
-          <line x1="202" y1="84" x2="306" y2="122" class="svg-chord"/>
-          <line x1="202" y1="226" x2="306" y2="122" class="svg-chord"/>
-          <circle cx="82" cy="155" r="5" class="svg-pt"/>
-          <circle cx="202" cy="84" r="5" class="svg-pt"/>
-          <circle cx="202" cy="226" r="5" class="svg-pt"/>
-          <circle cx="306" cy="122" r="5" class="svg-pt"/>
-          <text x="66" y="160" class="svg-label-pt">P</text>
-          <text x="202" y="72" text-anchor="middle" class="svg-label-pt">A</text>
-          <text x="202" y="246" text-anchor="middle" class="svg-label-pt">B</text>
-          <text x="315" y="122" class="svg-label-pt">C</text>
-        `,
+        svg: svgTwoTangents({ x: 235, y: 155 }, 78, { x: 82, y: 155 }, { chordAB: true, showCenter: false, ptC: { x: 306, y: 122 } }),
         options: [
           { label: `66°`, correct: true },
           { label: `48°`, correct: false },
@@ -945,23 +1025,7 @@ const STAGES = [
         id: `ct4_1`,
         title: `2つの円が外接するときの共通外接線`,
         prompt: `半径 9 の円Oと半径 4 の円O'が外接しています。この2つの円の共通外接線が各円と接する点を A, B とするとき、線分 AB の長さはいくら？`,
-        svg: `
-          <circle cx="135" cy="145" r="76" class="svg-circle"/>
-          <circle cx="268" cy="177" r="44" class="svg-circle"/>
-          <line x1="112" y1="72" x2="255" y2="135" class="svg-highlight"/>
-          <line x1="135" y1="145" x2="268" y2="177" class="svg-chord"/>
-          <line x1="135" y1="145" x2="112" y2="72" class="svg-aux"/>
-          <line x1="268" y1="177" x2="255" y2="135" class="svg-aux"/>
-          <line x1="268" y1="177" x2="125" y2="114" class="svg-aux"/>
-          <circle cx="135" cy="145" r="5" class="svg-pt-center"/>
-          <circle cx="268" cy="177" r="5" class="svg-pt-center"/>
-          <circle cx="112" cy="72" r="5" class="svg-pt"/>
-          <circle cx="255" cy="135" r="5" class="svg-pt"/>
-          <text x="122" y="155" class="svg-label-center">O</text>
-          <text x="275" y="185" class="svg-label-center">O'</text>
-          <text x="102" y="64" class="svg-label-pt">A</text>
-          <text x="262" y="128" class="svg-label-pt">B</text>
-        `,
+        svg: svgCommonExtTangent({ x: 135, y: 150 }, 76, { x: 251, y: 178 }, 43, { showDrop: true }),
         options: [
           { label: `AB = 12`, correct: true },
           { label: `AB = 13`, correct: false },
@@ -975,22 +1039,7 @@ const STAGES = [
         id: `ct4_2`,
         title: `離れた2円の共通外接線の長さ`,
         prompt: `半径 7 の円Oと半径 2 の円O'があり、中心間の距離は OO' = 13 です。2円の共通外接線 AB の長さはいくら？`,
-        svg: `
-          <circle cx="125" cy="150" r="72" class="svg-circle"/>
-          <circle cx="295" cy="175" r="32" class="svg-circle"/>
-          <line x1="103" y1="81" x2="285" y2="145" class="svg-highlight"/>
-          <line x1="125" y1="150" x2="295" y2="175" class="svg-chord"/>
-          <line x1="125" y1="150" x2="103" y2="81" class="svg-aux"/>
-          <line x1="295" y1="175" x2="285" y2="145" class="svg-aux"/>
-          <circle cx="125" cy="150" r="5" class="svg-pt-center"/>
-          <circle cx="295" cy="175" r="5" class="svg-pt-center"/>
-          <circle cx="103" cy="81" r="5" class="svg-pt"/>
-          <circle cx="285" cy="145" r="5" class="svg-pt"/>
-          <text x="112" y="160" class="svg-label-center">O</text>
-          <text x="302" y="182" class="svg-label-center">O'</text>
-          <text x="95" y="72" class="svg-label-pt">A</text>
-          <text x="292" y="138" class="svg-label-pt">B</text>
-        `,
+        svg: svgCommonExtTangent({ x: 125, y: 150 }, 72, { x: 295, y: 175 }, 32),
         options: [
           { label: `AB = 12`, correct: true },
           { label: `AB = √88`, correct: false },
@@ -1004,22 +1053,7 @@ const STAGES = [
         id: `ct4_3`,
         title: `共通内接線の長さを求めよう（足し算に注意！）`,
         prompt: `半径 4 の円Oと半径 2 の円O'があり、中心間の距離は OO' = 10 です。2円の共通内接線が各円と接する点を A, B とするとき、AB の長さはいくら？`,
-        svg: `
-          <circle cx="125" cy="150" r="64" class="svg-circle"/>
-          <circle cx="295" cy="150" r="38" class="svg-circle"/>
-          <line x1="163" y1="98" x2="272" y2="181" class="svg-highlight"/>
-          <line x1="125" y1="150" x2="295" y2="150" class="svg-chord"/>
-          <line x1="125" y1="150" x2="163" y2="98" class="svg-aux"/>
-          <line x1="295" y1="150" x2="272" y2="181" class="svg-aux"/>
-          <circle cx="125" cy="150" r="5" class="svg-pt-center"/>
-          <circle cx="295" cy="150" r="5" class="svg-pt-center"/>
-          <circle cx="163" cy="98" r="5" class="svg-pt"/>
-          <circle cx="272" cy="181" r="5" class="svg-pt"/>
-          <text x="110" y="155" class="svg-label-center">O</text>
-          <text x="304" y="155" class="svg-label-center">O'</text>
-          <text x="166" y="88" class="svg-label-pt">A</text>
-          <text x="275" y="198" class="svg-label-pt">B</text>
-        `,
+        svg: svgCommonIntTangent({ x: 125, y: 150 }, 64, { x: 295, y: 150 }, 38),
         options: [
           { label: `AB = 8`, correct: true },
           { label: `AB = 4√6`, correct: false },
@@ -1033,16 +1067,25 @@ const STAGES = [
         id: `ct4_4`,
         title: `2つの円の位置関係と共通接線の本数`,
         prompt: `2つの円が「外接」しているとき、2つの円の両方に接する共通接線は全部で何本引ける？`,
-        svg: `
-          <circle cx="155" cy="155" r="70" class="svg-circle"/>
-          <circle cx="268" cy="155" r="43" class="svg-circle"/>
-          <line x1="85" y1="68" x2="325" y2="124" class="svg-line"/>
-          <line x1="85" y1="242" x2="325" y2="186" class="svg-line"/>
-          <line x1="225" y1="65" x2="225" y2="245" class="svg-highlight"/>
-          <circle cx="155" cy="155" r="4.5" class="svg-pt-center"/>
-          <circle cx="268" cy="155" r="4.5" class="svg-pt-center"/>
-          <circle cx="225" cy="155" r="5" class="svg-pt"/>
-        `,
+        svg: (() => {
+          const O1 = { x: 155, y: 155 }, r1 = 70, O2 = { x: 268, y: 155 }, r2 = 43;
+          const d = r1 + r2, alpha = Math.acos((r1 - r2) / d);
+          const A1 = { x: O1.x + r1 * Math.cos(-alpha), y: O1.y + r1 * Math.sin(-alpha) };
+          const B1 = { x: O2.x + r2 * Math.cos(-alpha), y: O2.y + r2 * Math.sin(-alpha) };
+          const A2 = { x: O1.x + r1 * Math.cos(alpha), y: O1.y + r1 * Math.sin(alpha) };
+          const B2 = { x: O2.x + r2 * Math.cos(alpha), y: O2.y + r2 * Math.sin(alpha) };
+          const dx = B1.x - A1.x, dy = B1.y - A1.y;
+          return `
+            <circle cx="${O1.x}" cy="${O1.y}" r="${r1}" class="svg-circle"/>
+            <circle cx="${O2.x}" cy="${O2.y}" r="${r2}" class="svg-circle"/>
+            <line x1="${f(A1.x - dx * 0.4)}" y1="${f(A1.y - dy * 0.4)}" x2="${f(B1.x + dx * 0.5)}" y2="${f(B1.y + dy * 0.5)}" class="svg-line"/>
+            <line x1="${f(A2.x - dx * 0.4)}" y1="${f(A2.y + dy * 0.4)}" x2="${f(B2.x + dx * 0.5)}" y2="${f(B2.y - dy * 0.5)}" class="svg-line"/>
+            <line x1="225" y1="65" x2="225" y2="245" class="svg-highlight"/>
+            <circle cx="${O1.x}" cy="${O1.y}" r="4.5" class="svg-pt-center"/>
+            <circle cx="${O2.x}" cy="${O2.y}" r="4.5" class="svg-pt-center"/>
+            <circle cx="225" cy="155" r="5" class="svg-pt"/>
+          `;
+        })(),
         options: [
           { label: `3本（共通外接線2本＋共通内接線1本）`, correct: true },
           { label: `4本`, correct: false },
@@ -1060,6 +1103,8 @@ const STAGES = [
           <circle cx="145" cy="175" r="60" class="svg-circle"/>
           <circle cx="265" cy="175" r="60" class="svg-circle"/>
           <rect x="145" y="115" width="120" height="60" fill="none" stroke="#ff52b4" stroke-width="4"/>
+          <polyline points="145,127 157,127 157,115" class="svg-right-angle"/>
+          <polyline points="265,127 253,127 253,115" class="svg-right-angle"/>
           <circle cx="145" cy="175" r="5" class="svg-pt-center"/>
           <circle cx="265" cy="175" r="5" class="svg-pt-center"/>
           <circle cx="145" cy="115" r="5" class="svg-pt"/>
