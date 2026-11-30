@@ -237,8 +237,8 @@ button { font-family: inherit; color: inherit; }
 .svg-circle { fill: none; stroke: var(--on-surface); stroke-width: 2.4; }
 .svg-line { stroke: var(--primary); stroke-width: 2.3; stroke-linecap: round; }
 .svg-chord { stroke: var(--on-surface); stroke-width: 2.3; stroke-linecap: round; }
-.svg-aux { stroke: var(--tertiary); stroke-width: 1.9; stroke-dasharray: 5 4; stroke-linecap: round; }
-.svg-highlight { stroke: var(--secondary); stroke-width: 5.5; stroke-linecap: round; opacity: 0.72; }
+.svg-aux { fill: none; stroke: var(--tertiary); stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: round; }
+.svg-highlight { fill: none; stroke: var(--secondary); stroke-width: 5.5; stroke-linecap: round; opacity: 0.72; }
 .svg-pt-center { fill: var(--tertiary); stroke: #fff; stroke-width: 2; }
 .svg-pt { fill: var(--primary); stroke: #fff; stroke-width: 2; }
 .svg-label-center { font-family: var(--font-label); font-weight: 700; font-size: 15px; fill: var(--tertiary); }
@@ -515,7 +515,6 @@ button { font-family: inherit; color: inherit; }
 const f = n => Number(n.toFixed(2));
 const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 
-// Exact intersection of line through P in direction (dx, dy) with circle(O, r)
 function lineCircleIntersections(O, r, P, dx, dy) {
   const len = Math.hypot(dx, dy);
   const ux = dx / len, uy = dy / len;
@@ -532,7 +531,6 @@ function lineCircleIntersections(O, r, P, dx, dy) {
   ];
 }
 
-// Exact two intersecting circles -> [topIntersection, bottomIntersection]
 function circleCircleIntersections(O1, r1, O2, r2) {
   const d = dist(O1, O2);
   const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d);
@@ -546,13 +544,12 @@ function circleCircleIntersections(O1, r1, O2, r2) {
   return p1.y < p2.y ? [p1, p2] : [p2, p1];
 }
 
-// 1. Two chords intersecting strictly at internal point P
 function svgInternalChords(O, r, P, ang1Deg, ang2Deg, opts = {}) {
   const rad1 = ang1Deg * Math.PI / 180;
   const rad2 = ang2Deg * Math.PI / 180;
   const [A, B] = lineCircleIntersections(O, r, P, Math.cos(rad1), Math.sin(rad1));
   const [D, C] = lineCircleIntersections(O, r, P, Math.cos(rad2), Math.sin(rad2));
-  let out = `<circle cx="${f(O.x)}" cy="${f(O.y)}" r="${f(r)}" class="${opts.dashedCircle ? 'svg-aux' : 'svg-circle'}"/>`;
+  let out = `<circle cx="${f(O.x)}" cy="${f(O.y)}" r="${f(r)}" fill="none" class="${opts.dashedCircle ? 'svg-aux' : 'svg-circle'}"/>`;
   out += `<line x1="${f(A.x)}" y1="${f(A.y)}" x2="${f(B.x)}" y2="${f(B.y)}" class="svg-chord"/>`;
   out += `<line x1="${f(C.x)}" y1="${f(C.y)}" x2="${f(D.x)}" y2="${f(D.y)}" class="${opts.highlightCD ? 'svg-highlight' : 'svg-chord'}"/>`;
   out += `<circle cx="${f(P.x)}" cy="${f(P.y)}" r="5" class="svg-pt-center"/>`;
@@ -576,7 +573,6 @@ function svgInternalChords(O, r, P, ang1Deg, ang2Deg, opts = {}) {
   return out;
 }
 
-// 2. Diameter CD + Chord AB intersecting strictly at P (with exact OP)
 function svgDiameterChord(O, r, opDist, angDeg) {
   const C = { x: O.x - r, y: O.y };
   const D = { x: O.x + r, y: O.y };
@@ -584,7 +580,7 @@ function svgDiameterChord(O, r, opDist, angDeg) {
   const rad = angDeg * Math.PI / 180;
   const [A, B] = lineCircleIntersections(O, r, P, Math.cos(rad), Math.sin(rad));
   return `
-    <circle cx="${f(O.x)}" cy="${f(O.y)}" r="${f(r)}" class="svg-circle"/>
+    <circle cx="${f(O.x)}" cy="${f(O.y)}" r="${f(r)}" fill="none" class="svg-circle"/>
     <line x1="${f(C.x)}" y1="${f(C.y)}" x2="${f(D.x)}" y2="${f(D.y)}" class="svg-aux"/>
     <line x1="${f(A.x)}" y1="${f(A.y)}" x2="${f(B.x)}" y2="${f(B.y)}" class="svg-chord"/>
     <circle cx="${f(O.x)}" cy="${f(O.y)}" r="5" class="svg-pt-center"/>
@@ -602,13 +598,12 @@ function svgDiameterChord(O, r, opDist, angDeg) {
   `;
 }
 
-// 3. External point P with two secants PAB & PCD
 function svgTwoSecants(O, r, P, ang1Deg, ang2Deg, opts = {}) {
   const rad1 = ang1Deg * Math.PI / 180;
   const rad2 = ang2Deg * Math.PI / 180;
   const [A, B] = lineCircleIntersections(O, r, P, Math.cos(rad1), Math.sin(rad1));
   const [C, D] = lineCircleIntersections(O, r, P, Math.cos(rad2), Math.sin(rad2));
-  let out = `<circle cx="${f(O.x)}" cy="${f(O.y)}" r="${f(r)}" class="${opts.dashedCircle ? 'svg-aux' : 'svg-circle'}"/>`;
+  let out = `<circle cx="${f(O.x)}" cy="${f(O.y)}" r="${f(r)}" fill="none" class="${opts.dashedCircle ? 'svg-aux' : 'svg-circle'}"/>`;
   out += `<line x1="${f(P.x)}" y1="${f(P.y)}" x2="${f(B.x)}" y2="${f(B.y)}" class="svg-line"/>`;
   out += `<line x1="${f(P.x)}" y1="${f(P.y)}" x2="${f(D.x)}" y2="${f(D.y)}" class="${opts.highlightCD ? 'svg-highlight' : 'svg-line'}"/>`;
   if (opts.cyclicQuad) {
@@ -632,7 +627,6 @@ function svgTwoSecants(O, r, P, ang1Deg, ang2Deg, opts = {}) {
   return out;
 }
 
-// 4. External point P with secant PAB and exact tangent PT
 function svgSecantAndTangent(O, r, P, angSecDeg, opts = {}) {
   const rad = angSecDeg * Math.PI / 180;
   const [A, B] = lineCircleIntersections(O, r, P, Math.cos(rad), Math.sin(rad));
@@ -640,7 +634,7 @@ function svgSecantAndTangent(O, r, P, angSecDeg, opts = {}) {
   const alpha = Math.acos(r / d);
   const baseAng = Math.atan2(P.y - O.y, P.x - O.x);
   const T = { x: O.x + r * Math.cos(baseAng - alpha), y: O.y + r * Math.sin(baseAng - alpha) };
-  let out = `<circle cx="${f(O.x)}" cy="${f(O.y)}" r="${f(r)}" class="${opts.dashedCircle ? 'svg-aux' : 'svg-circle'}"/>`;
+  let out = `<circle cx="${f(O.x)}" cy="${f(O.y)}" r="${f(r)}" fill="none" class="${opts.dashedCircle ? 'svg-aux' : 'svg-circle'}"/>`;
   out += `<line x1="${f(P.x)}" y1="${f(P.y)}" x2="${f(B.x)}" y2="${f(B.y)}" class="${opts.highlightSec ? 'svg-highlight' : 'svg-line'}"/>`;
   out += `<line x1="${f(P.x)}" y1="${f(P.y)}" x2="${f(T.x)}" y2="${f(T.y)}" class="${opts.highlightTan ? 'svg-highlight' : 'svg-line'}"/>`;
   if (opts.showCenter) {
@@ -658,21 +652,18 @@ function svgSecantAndTangent(O, r, P, angSecDeg, opts = {}) {
   return out;
 }
 
-// 5. Two intersecting circles + common chord AB extended to P + secants PCD & PEF
 function svgTwoCirclesRadicalSecants() {
   const O1 = { x: 170, y: 175 }, r1 = 68;
   const O2 = { x: 255, y: 175 }, r2 = 60;
   const [A, B] = circleCircleIntersections(O1, r1, O2, r2);
   const P = { x: A.x, y: 45 };
-  // Left secant through P: angle down-left (124 deg)
   const angL = 124 * Math.PI / 180;
   const [C, D] = lineCircleIntersections(O1, r1, P, Math.cos(angL), Math.sin(angL));
-  // Right secant through P: angle down-right (56 deg)
   const angR = 56 * Math.PI / 180;
   const [E, F] = lineCircleIntersections(O2, r2, P, Math.cos(angR), Math.sin(angR));
   return `
-    <circle cx="${O1.x}" cy="${O1.y}" r="${r1}" class="svg-circle"/>
-    <circle cx="${O2.x}" cy="${O2.y}" r="${r2}" class="svg-circle"/>
+    <circle cx="${O1.x}" cy="${O1.y}" r="${r1}" fill="none" class="svg-circle"/>
+    <circle cx="${O2.x}" cy="${O2.y}" r="${r2}" fill="none" class="svg-circle"/>
     <line x1="${f(P.x)}" y1="${f(P.y)}" x2="${f(B.x)}" y2="${f(B.y + 28)}" class="svg-line"/>
     <line x1="${f(P.x)}" y1="${f(P.y)}" x2="${f(D.x)}" y2="${f(D.y)}" class="svg-line"/>
     <line x1="${f(P.x)}" y1="${f(P.y)}" x2="${f(F.x)}" y2="${f(F.y)}" class="svg-line"/>
@@ -693,7 +684,6 @@ function svgTwoCirclesRadicalSecants() {
   `;
 }
 
-// 6. Two intersecting circles + common chord AB extended to P + tangents PT & PT'
 function svgTwoCirclesRadicalTangents() {
   const O1 = { x: 175, y: 175 }, r1 = 68;
   const O2 = { x: 255, y: 175 }, r2 = 56;
@@ -704,8 +694,8 @@ function svgTwoCirclesRadicalTangents() {
   const d2 = dist(O2, P), a2 = Math.acos(r2 / d2), b2 = Math.atan2(P.y - O2.y, P.x - O2.x);
   const T2 = { x: O2.x + r2 * Math.cos(b2 + a2), y: O2.y + r2 * Math.sin(b2 + a2) };
   return `
-    <circle cx="${O1.x}" cy="${O1.y}" r="${r1}" class="svg-circle"/>
-    <circle cx="${O2.x}" cy="${O2.y}" r="${r2}" class="svg-circle"/>
+    <circle cx="${O1.x}" cy="${O1.y}" r="${r1}" fill="none" class="svg-circle"/>
+    <circle cx="${O2.x}" cy="${O2.y}" r="${r2}" fill="none" class="svg-circle"/>
     <line x1="${f(P.x)}" y1="${f(P.y)}" x2="${f(B.x)}" y2="${f(B.y + 28)}" class="svg-line"/>
     <line x1="${f(P.x)}" y1="${f(P.y)}" x2="${f(T1.x)}" y2="${f(T1.y)}" class="svg-highlight"/>
     <line x1="${f(P.x)}" y1="${f(P.y)}" x2="${f(T2.x)}" y2="${f(T2.y)}" class="svg-highlight"/>
@@ -789,7 +779,7 @@ const STAGES = [
       {
         id: `pp1_5`,
         title: `直径と弦の交点から円の半径を求める`,
-        prompt: `円Oの内部の点 P を通る弦 AB があり、PA = 4、PB = 6 です。中心Oと点 P の距離が OP = 5 のとき、この円Oの半径 r はいくら？`,
+        prompt: `円Oの内部の点 P を通る弦 AB があり、PA = 6、PB = 4 です。中心Oと点 P の距離が OP = 5 のとき、この円Oの半径 r はいくら？`,
         svg: svgDiameterChord({ x: 205, y: 155 }, 88, 62.8, 72),
         options: [
           { label: `r = 7`, correct: true },
@@ -797,8 +787,8 @@ const STAGES = [
           { label: `r = √29`, correct: false },
           { label: `r = 24`, correct: false }
         ],
-        hint: `O と P を通る直径 CD を引くと、PC = r + 5、PD = r − 5 と表せます！(r + 5)(r − 5) = 4 × 6 を解こう！`,
-        explanation: `O と P を通る直径を CD とすると PC = r + 5、PD = r − 5。方べきの定理より (r + 5)(r − 5) = 4 × 6 → r² − 25 = 24 → r² = 49 → r = 7 です。`
+        hint: `O と P を通る直径 CD を引くと、PC = r + 5、PD = r − 5 と表せます！(r + 5)(r − 5) = 6 × 4 を解こう！`,
+        explanation: `O と P を通る直径を CD とすると PC = r + 5、PD = r − 5。方べきの定理より (r + 5)(r − 5) = 6 × 4 → r² − 25 = 24 → r² = 49 → r = 7 です。`
       }
     ]
   },
