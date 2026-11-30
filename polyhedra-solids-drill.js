@@ -62,7 +62,6 @@ function makeOctahedron() {
 }
 
 function makeCuboctahedron() {
-  // 12 vertices: permutations of (0, ±1, ±1) -> 8 equilateral triangles + 6 squares
   const raw = [];
   for (const s1 of [-1, 1]) {
     for (const s2 of [-1, 1]) {
@@ -72,7 +71,6 @@ function makeCuboctahedron() {
   const v = normalizeVerts(raw);
   const { edges, adj } = buildFacesAndEdges(v);
   const faces = [];
-  // 8 triangular faces
   for (let i = 0; i < v.length; i++) {
     for (const j of adj[i]) if (j > i) {
       for (const k of adj[j]) if (k > j && adj[i].includes(k)) {
@@ -80,7 +78,6 @@ function makeCuboctahedron() {
       }
     }
   }
-  // 6 square faces (axis-aligned planes: x=±r, y=±r, z=±r)
   const coordVal = 1 / Math.SQRT2;
   for (let axis = 0; axis < 3; axis++) {
     for (const sign of [-1, 1]) {
@@ -187,7 +184,7 @@ function projectPoint(p, scale = 112, cx = 210, cy = 155) {
 }
 
 // =========================================================================
-// External Step JSON Loader
+// External Step JSON Loader & URL Hash Routing
 // =========================================================================
 const STEP_FILES = [
   'polyhedra-solids-drill-step1.json',
@@ -216,6 +213,58 @@ function buildOptionOrders() {
 }
 function getCurrentStage() { return STAGES[appState.stageIdx]; }
 function getCurrentQuestion() { return getCurrentStage().questions[appState.questionIdx]; }
+
+// URLハッシュ (#ps2_4 または #step2-4 / #2-4) を解析して該当問題へ移動
+function applyHashFromUrl() {
+  const raw = decodeURIComponent(window.location.hash.replace(/^#/, '')).trim();
+  if (!raw || !STAGES.length) return false;
+
+  // 1. 問題IDで直接一致 (例: #ps2_4)
+  for (let sIdx = 0; sIdx < STAGES.length; sIdx++) {
+    const qIdx = STAGES[sIdx].questions.findIndex(q => q.id === raw);
+    if (qIdx !== -1) {
+      appState.stageIdx = sIdx;
+      appState.questionIdx = qIdx;
+      appState.hintOpen = false;
+      return true;
+    }
+  }
+
+  // 2. "step2-4" / "step2_q4" / "2-4" 形式で一致
+  const m = raw.match(/^(?:step)?(\d+)[-_]q?(\d+)$/i);
+  if (m) {
+    const sIdx = Number(m[1]) - 1;
+    const qIdx = Number(m[2]) - 1;
+    if (STAGES[sIdx] && STAGES[sIdx].questions[qIdx]) {
+      appState.stageIdx = sIdx;
+      appState.questionIdx = qIdx;
+      appState.hintOpen = false;
+      return true;
+    }
+  }
+
+  // 3. "step2" のみで一致
+  const ms = raw.match(/^step(\d+)$/i);
+  if (ms) {
+    const sIdx = Number(ms[1]) - 1;
+    if (STAGES[sIdx]) {
+      appState.stageIdx = sIdx;
+      appState.questionIdx = 0;
+      appState.hintOpen = false;
+      return true;
+    }
+  }
+  return false;
+}
+
+// 現在の問題のIDをURLの # に反映
+function syncUrlHash() {
+  if (!STAGES.length) return;
+  const q = getCurrentQuestion();
+  if (q && q.id) {
+    history.replaceState(null, '', '#' + q.id);
+  }
+}
 
 function render3DPolyhedron() {
   if (!STAGES.length) return;
@@ -270,6 +319,7 @@ function render3DPolyhedron() {
 
 function renderAll() {
   if (!STAGES.length) return;
+  syncUrlHash();
   const st = getCurrentStage();
   const q = getCurrentQuestion();
   const res = appState.results[q.id];
@@ -306,7 +356,7 @@ function renderAll() {
     dotsEl.appendChild(btn);
   });
 
-  document.getElementById('q-index-badge').textContent = `${st.label} · Q${appState.questionIdx + 1} / ${st.questions.length}`;
+  document.getElementById('q-index-badge').textContent = `${st.label} · Q${appState.questionIdx + 1} / ${st.questions.length}（#${q.id}）`;
   document.getElementById('q-title').textContent = q.title;
   document.getElementById('q-prompt').textContent = q.prompt;
 
@@ -499,6 +549,10 @@ document.getElementById('btn-reset').onclick = function() {
   buildOptionOrders(); renderAll();
 };
 
+window.addEventListener('hashchange', () => {
+  if (applyHashFromUrl()) renderAll();
+});
+
 async function initApp() {
   try {
     const loaded = await Promise.all(
@@ -510,6 +564,7 @@ async function initApp() {
     );
     STAGES = loaded;
     buildOptionOrders();
+    applyHashFromUrl();
     renderAll();
     requestAnimationFrame(animLoop);
   } catch (err) {
