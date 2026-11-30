@@ -1,5 +1,5 @@
 // =========================================================================
-// 3D Polyhedra Engine (5 Regular Polyhedra + Cuboctahedron)
+// 3D Polyhedra Engine (5 Regular Polyhedra + Cuboctahedron + Bitetrahedron)
 // =========================================================================
 const PHI = (1 + Math.sqrt(5)) / 2;
 
@@ -36,6 +36,29 @@ function makeTetrahedron() {
   const { edges } = buildFacesAndEdges(v);
   const faces = [[0, 1, 2], [0, 2, 3], [0, 3, 1], [1, 3, 2]];
   return { name: '正四面体', V: 4, E: 6, F: 4, verts: v, edges, faces };
+}
+
+function makeBitetrahedron() {
+  const h = (2 * Math.sqrt(2)) / 3;
+  const r = (2 * Math.sqrt(2)) / 3;
+  const raw = [
+    [0, h, 0],
+    [r * Math.cos(0), 0, r * Math.sin(0)],
+    [r * Math.cos((2 * Math.PI) / 3), 0, r * Math.sin((2 * Math.PI) / 3)],
+    [r * Math.cos((4 * Math.PI) / 3), 0, r * Math.sin((4 * Math.PI) / 3)],
+    [0, -h, 0]
+  ];
+  const v = normalizeVerts(raw);
+  const edges = [
+    [0, 1], [0, 2], [0, 3],
+    [1, 2], [2, 3], [3, 1],
+    [4, 1], [4, 2], [4, 3]
+  ];
+  const faces = [
+    [0, 1, 2], [0, 2, 3], [0, 3, 1],
+    [4, 2, 1], [4, 3, 2], [4, 1, 3]
+  ];
+  return { name: '正四面体×2（双三角錐）', V: 5, E: 9, F: 6, verts: v, edges, faces };
 }
 
 function makeHexahedron() {
@@ -152,6 +175,7 @@ function makeDodecahedron() {
 
 const POLYHEDRA = {
   tetra: makeTetrahedron(),
+  bitetra: makeBitetrahedron(),
   hexa: makeHexahedron(),
   octa: makeOctahedron(),
   cubocta: makeCuboctahedron(),
@@ -214,12 +238,10 @@ function buildOptionOrders() {
 function getCurrentStage() { return STAGES[appState.stageIdx]; }
 function getCurrentQuestion() { return getCurrentStage().questions[appState.questionIdx]; }
 
-// URLハッシュ (#ps2_4 または #step2-4 / #2-4) を解析して該当問題へ移動
 function applyHashFromUrl() {
   const raw = decodeURIComponent(window.location.hash.replace(/^#/, '')).trim();
   if (!raw || !STAGES.length) return false;
 
-  // 1. 問題IDで直接一致 (例: #ps2_4)
   for (let sIdx = 0; sIdx < STAGES.length; sIdx++) {
     const qIdx = STAGES[sIdx].questions.findIndex(q => q.id === raw);
     if (qIdx !== -1) {
@@ -230,7 +252,6 @@ function applyHashFromUrl() {
     }
   }
 
-  // 2. "step2-4" / "step2_q4" / "2-4" 形式で一致
   const m = raw.match(/^(?:step)?(\d+)[-_]q?(\d+)$/i);
   if (m) {
     const sIdx = Number(m[1]) - 1;
@@ -243,7 +264,6 @@ function applyHashFromUrl() {
     }
   }
 
-  // 3. "step2" のみで一致
   const ms = raw.match(/^step(\d+)$/i);
   if (ms) {
     const sIdx = Number(ms[1]) - 1;
@@ -257,7 +277,6 @@ function applyHashFromUrl() {
   return false;
 }
 
-// 現在の問題のIDをURLの # に反映
 function syncUrlHash() {
   if (!STAGES.length) return;
   const q = getCurrentQuestion();
@@ -284,7 +303,9 @@ function render3DPolyhedron() {
   faceDepths.forEach(({ f, idx, avgZ }) => {
     const pts = f.map(vi => `${proj[vi].x.toFixed(1)},${proj[vi].y.toFixed(1)}`).join(' ');
     let fill = 'rgba(255, 255, 255, 0.35)';
-    if (appState.hlF) {
+    if (q.polyKey === 'bitetra') {
+      fill = f.includes(0) ? 'rgba(0, 106, 168, 0.22)' : 'rgba(255, 82, 180, 0.22)';
+    } else if (appState.hlF) {
       fill = f.length === 4 ? 'rgba(0, 106, 168, 0.28)' : (f.length === 3 ? 'rgba(255, 82, 180, 0.26)' : FACE_PALETTE[idx % FACE_PALETTE.length]);
     } else if (avgZ > 0) {
       fill = f.length === 4 ? 'rgba(0, 106, 168, 0.14)' : 'rgba(255, 82, 180, 0.10)';
