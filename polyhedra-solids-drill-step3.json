@@ -10,10 +10,22 @@
       "prompt": "相似比が 2 : 3 である2つの立体 A, B があります。A の表面積が 20、体積が 16 のとき、B の表面積と体積の組み合わせはどれ？",
       "svg": "<polygon points=\"125,115 85,205 165,205\" fill=\"rgba(0,106,168,0.15)\" stroke=\"#006aa8\" stroke-width=\"2.4\"/><polygon points=\"285,75 225,210 345,210\" fill=\"rgba(255,82,180,0.15)\" stroke=\"#d00074\" stroke-width=\"2.4\"/><text x=\"125\" y=\"232\" text-anchor=\"middle\" class=\"svg-label-pt\">A（比 2）</text><text x=\"285\" y=\"232\" text-anchor=\"middle\" class=\"svg-label-v\">B（比 3）</text>",
       "options": [
-        { "label": "表面積 45、体積 54", "correct": true },
-        { "label": "表面積 30、体積 24", "correct": false },
-        { "label": "表面積 45、体積 36", "correct": false },
-        { "label": "表面積 30、体積 54", "correct": false }
+        {
+          "label": "表面積 45、体積 54",
+          "correct": true
+        },
+        {
+          "label": "表面積 30、体積 24",
+          "correct": false
+        },
+        {
+          "label": "表面積 45、体積 36",
+          "correct": false
+        },
+        {
+          "label": "表面積 30、体積 54",
+          "correct": false
+        }
       ],
       "hint": "表面積比は 2² : 3² = 4 : 9、体積比は 2³ : 3³ = 8 : 27 です！",
       "explanation": "表面積は 20 × (9/4) = 45、体積は 16 × (27/8) = 54 です。"
@@ -25,10 +37,22 @@
       "prompt": "円錐を底面に平行な平面で切り、高さを上から 1 : 1 に分けました。上側の小さな円錐の体積が 5 のとき、下側の円錐台の体積はいくら？",
       "svg": "<ellipse cx=\"210\" cy=\"230\" rx=\"85\" ry=\"20\" fill=\"none\" stroke=\"#1d2a5a\" stroke-width=\"2.3\"/><ellipse cx=\"210\" cy=\"145\" rx=\"42.5\" ry=\"10\" fill=\"rgba(255,232,0,0.45)\" stroke=\"#006aa8\" stroke-width=\"2.2\"/><line x1=\"210\" y1=\"60\" x2=\"125\" y2=\"230\" class=\"svg-solid\"/><line x1=\"210\" y1=\"60\" x2=\"295\" y2=\"230\" class=\"svg-solid\"/><line x1=\"210\" y1=\"60\" x2=\"210\" y2=\"230\" class=\"svg-aux\"/><circle cx=\"210\" cy=\"60\" r=\"4.5\" class=\"svg-pt-v\"/>",
       "options": [
-        { "label": "35", "correct": true },
-        { "label": "40", "correct": false },
-        { "label": "15", "correct": false },
-        { "label": "5", "correct": false }
+        {
+          "label": "35",
+          "correct": true
+        },
+        {
+          "label": "40",
+          "correct": false
+        },
+        {
+          "label": "15",
+          "correct": false
+        },
+        {
+          "label": "5",
+          "correct": false
+        }
       ],
       "hint": "上の小円錐と全体の円錐の相似比は 1 : 2 なので、体積比は 1³ : 2³ = 1 : 8！全体から上の小円錐を引こう。",
       "explanation": "全体の円錐の体積は 5 × 8 = 40。よって下側の円錐台の体積は 40 − 5 = 35 です（体積比は 上 : 下 = 1 : 7）。"
@@ -38,12 +62,24 @@
       "mode": "2d",
       "title": "円錐の展開図の扇形の中心角と表面積",
       "prompt": "底面の半径 r = 3、母線の長さ R = 9 の円錐があります。この円錐を展開したときの側面の扇形の中心角と、円錐全体の表面積はどれ？",
-      "svg": "<ellipse cx=\"135\" cy=\"220\" rx=\"52\" ry=\"14\" fill=\"none\" stroke=\"#1d2a5a\" stroke-width=\"2.3\"/><line x1=\"135\" y1=\"75\" x2=\"83\" y2=\"220\" class=\"svg-solid\"/><line x1=\"135\" y1=\"75\" x2=\"187\" y2=\"220\" class=\"svg-solid\"/><path d=\"M 275 80 L 365 140 A 108 108 0 0 1 255 245 Z\" fill=\"rgba(0,106,168,0.14)\" stroke=\"#006aa8\" stroke-width=\"2.3\"/><text x=\"172\" y=\"145\" class=\"svg-label-pt\">R=9</text><text x=\"135\" y=\"250\" text-anchor=\"middle\" class=\"svg-label-v\">r=3</text>",
+      "svg": "<ellipse cx=\"122\" cy=\"218\" rx=\"46\" ry=\"13\" fill=\"none\" stroke=\"#1d2a5a\" stroke-width=\"2.3\"/><line x1=\"122\" y1=\"82\" x2=\"76\" y2=\"218\" class=\"svg-solid\"/><line x1=\"122\" y1=\"82\" x2=\"168\" y2=\"218\" class=\"svg-solid\"/><path d=\"M 315.0 165.0 L 315.0 73.0 A 92.0 92.0 0 0 1 394.7 211.0 Z\" fill=\"rgba(0,106,168,0.16)\" stroke=\"#006aa8\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><text x=\"162\" y=\"148\" class=\"svg-label-pt\">R=9</text><text x=\"122\" y=\"246\" text-anchor=\"middle\" class=\"svg-label-v\">r=3</text><text x=\"337.0\" y=\"141.0\" class=\"svg-label-v\">120°</text>",
       "options": [
-        { "label": "中心角 120°、表面積 36π", "correct": true },
-        { "label": "中心角 120°、表面積 27π", "correct": false },
-        { "label": "中心角 60°、表面積 36π", "correct": false },
-        { "label": "中心角 90°、表面積 30π", "correct": false }
+        {
+          "label": "中心角 120°、表面積 36π",
+          "correct": true
+        },
+        {
+          "label": "中心角 120°、表面積 27π",
+          "correct": false
+        },
+        {
+          "label": "中心角 60°、表面積 36π",
+          "correct": false
+        },
+        {
+          "label": "中心角 90°、表面積 30π",
+          "correct": false
+        }
       ],
       "hint": "中心角 = 360° × (r / R) = 360° × (3 / 9) = 120°。表面積は「側面積 πRr ＋ 底面積 πr²」です！",
       "explanation": "中心角は 360° × (3/9) = 120°。側面積は π × 9 × 3 = 27π、底面積は π × 3² = 9π なので、表面積は 27π + 9π = 36π です。"
@@ -55,10 +91,22 @@
       "prompt": "底面の半径が 3、高さが 6 の円柱の中に、ぴったり内接する球が入っています。この球の体積 V と表面積 S の組み合わせはどれ？",
       "svg": "<ellipse cx=\"210\" cy=\"80\" rx=\"68\" ry=\"15\" fill=\"none\" stroke=\"#1d2a5a\" stroke-width=\"2.2\"/><ellipse cx=\"210\" cy=\"216\" rx=\"68\" ry=\"15\" fill=\"none\" stroke=\"#1d2a5a\" stroke-width=\"2.2\"/><line x1=\"142\" y1=\"80\" x2=\"142\" y2=\"216\" class=\"svg-solid\"/><line x1=\"278\" y1=\"80\" x2=\"278\" y2=\"216\" class=\"svg-solid\"/><circle cx=\"210\" cy=\"148\" r=\"68\" fill=\"rgba(255,82,180,0.14)\" stroke=\"#d00074\" stroke-width=\"2.5\"/><line x1=\"210\" y1=\"148\" x2=\"278\" y2=\"148\" class=\"svg-aux\"/><circle cx=\"210\" cy=\"148\" r=\"4.5\" class=\"svg-pt-v\"/><text x=\"244\" y=\"140\" text-anchor=\"middle\" class=\"svg-label-v\">r=3</text>",
       "options": [
-        { "label": "体積 36π、表面積 36π", "correct": true },
-        { "label": "体積 36π、表面積 18π", "correct": false },
-        { "label": "体積 54π、表面積 36π", "correct": false },
-        { "label": "体積 27π、表面積 27π", "correct": false }
+        {
+          "label": "体積 36π、表面積 36π",
+          "correct": true
+        },
+        {
+          "label": "体積 36π、表面積 18π",
+          "correct": false
+        },
+        {
+          "label": "体積 54π、表面積 36π",
+          "correct": false
+        },
+        {
+          "label": "体積 27π、表面積 27π",
+          "correct": false
+        }
       ],
       "hint": "球の半径は r = 3 です。V = (4/3)πr³、S = 4πr² に r = 3 を代入しよう！",
       "explanation": "V = (4/3)π × 3³ = 36π、S = 4π × 3² = 36π です（ちなみに円柱の体積は π × 3² × 6 = 54π なので、球は円柱のちょうど 2/3 になります）。"
@@ -70,10 +118,22 @@
       "prompt": "1辺の長さが 6 である正四面体 ABCD について、高さ h と体積 V の組み合わせはどれ？",
       "svg": "<polygon points=\"210,55 110,225 235,250 310,205\" fill=\"rgba(0,106,168,0.1)\" stroke=\"#1d2a5a\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><line x1=\"210\" y1=\"55\" x2=\"235\" y2=\"250\" class=\"svg-solid\"/><line x1=\"110\" y1=\"225\" x2=\"310\" y2=\"205\" class=\"svg-hidden\"/><line x1=\"210\" y1=\"55\" x2=\"218\" y2=\"226\" class=\"svg-aux\"/><circle cx=\"210\" cy=\"55\" r=\"4.5\" class=\"svg-pt-v\"/><circle cx=\"218\" cy=\"226\" r=\"4.5\" class=\"svg-pt\"/><text x=\"210\" y=\"44\" text-anchor=\"middle\" class=\"svg-label-v\">A</text><text x=\"95\" y=\"232\" class=\"svg-label-pt\">B</text><text x=\"235\" y=\"268\" text-anchor=\"middle\" class=\"svg-label-pt\">C</text><text x=\"318\" y=\"208\" class=\"svg-label-pt\">D</text><text x=\"204\" y=\"236\" class=\"svg-label-pt\">H</text>",
       "options": [
-        { "label": "高さ 2√6、体積 18√2", "correct": true },
-        { "label": "高さ 3√3、体積 27", "correct": false },
-        { "label": "高さ 2√6、体積 54√2", "correct": false },
-        { "label": "高さ 3√2、体積 18√2", "correct": false }
+        {
+          "label": "高さ 2√6、体積 18√2",
+          "correct": true
+        },
+        {
+          "label": "高さ 3√3、体積 27",
+          "correct": false
+        },
+        {
+          "label": "高さ 2√6、体積 54√2",
+          "correct": false
+        },
+        {
+          "label": "高さ 3√2、体積 18√2",
+          "correct": false
+        }
       ],
       "hint": "底面の正三角形 BCD の高さは 3√3、外接円の半径 BH はその 2/3 で 2√3。直角三角形 ABH で h = √(6² − (2√3)²) = √24 = 2√6！",
       "explanation": "BH = 3√3 × (2/3) = 2√3 より高さ h = √(36 − 12) = 2√6。底面積は (√3/4) × 6² = 9√3 なので、体積 V = (1/3) × 9√3 × 2√6 = 18√2 です。"
