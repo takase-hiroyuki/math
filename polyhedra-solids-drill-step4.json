@@ -65,18 +65,18 @@
     },
     {
       "id": "ps4_5",
-      "mode": "2d",
+      "mode": "3d",
+      "polyKey": "octa",
       "title": "【最終問題】1辺が 6 の正八面体の体積",
-      "prompt": "1辺の長さが 6 である凸多面体「正八面体 ABCDEF」があります。四角形 BCDE を底面とみると、高さ AE はいくらで、正八面体全体の体積はいくら？",
-      "svg": "<polygon points=\"210.0,221.3 257.6,177.2 162.4,132.8\" fill=\"rgba(255,232,0,0.22)\" stroke=\"none\"/><polygon points=\"257.6,177.2 162.4,132.8 210.0,88.7\" fill=\"rgba(255,232,0,0.22)\" stroke=\"none\"/><polygon points=\"210.0,221.3 162.4,132.8 114.8,177.2\" fill=\"rgba(255,232,0,0.22)\" stroke=\"none\"/><polygon points=\"210.0,221.3 114.8,177.2 257.6,177.2\" fill=\"rgba(255,232,0,0.22)\" stroke=\"none\"/><polygon points=\"162.4,132.8 114.8,177.2 210.0,88.7\" fill=\"rgba(255,82,180,0.14)\" stroke=\"none\"/><polygon points=\"257.6,177.2 162.4,132.8 210.0,88.7\" fill=\"rgba(0,106,168,0.16)\" stroke=\"none\"/><polygon points=\"257.6,177.2 210.0,88.7 305.2,132.8\" fill=\"rgba(0,106,168,0.16)\" stroke=\"none\"/><polygon points=\"114.8,177.2 257.6,177.2 210.0,88.7\" fill=\"rgba(255,82,180,0.14)\" stroke=\"none\"/><line x1=\"305.2\" y1=\"132.8\" x2=\"210.0\" y2=\"88.7\" class=\"svg-solid\"/><line x1=\"210.0\" y1=\"88.7\" x2=\"114.8\" y2=\"177.2\" class=\"svg-solid\"/><line x1=\"114.8\" y1=\"177.2\" x2=\"210.0\" y2=\"221.3\" class=\"svg-solid\"/><line x1=\"210.0\" y1=\"221.3\" x2=\"305.2\" y2=\"132.8\" class=\"svg-solid\"/><line x1=\"210.0\" y1=\"88.7\" x2=\"305.2\" y2=\"132.8\" class=\"svg-solid\"/><line x1=\"210.0\" y1=\"88.7\" x2=\"210.0\" y2=\"221.3\" class=\"svg-solid\"/><line x1=\"210.0\" y1=\"88.7\" x2=\"114.8\" y2=\"177.2\" class=\"svg-solid\"/><line x1=\"210.0\" y1=\"88.7\" x2=\"210.0\" y2=\"221.3\" class=\"svg-solid\"/><line x1=\"210.0\" y1=\"221.3\" x2=\"305.2\" y2=\"132.8\" class=\"svg-solid\"/><line x1=\"210.0\" y1=\"221.3\" x2=\"210.0\" y2=\"221.3\" class=\"svg-solid\"/><line x1=\"210.0\" y1=\"221.3\" x2=\"114.8\" y2=\"177.2\" class=\"svg-solid\"/><line x1=\"210.0\" y1=\"221.3\" x2=\"210.0\" y2=\"221.3\" class=\"svg-solid\"/><line x1=\"114.8\" y1=\"177.2\" x2=\"305.2\" y2=\"132.8\" class=\"svg-aux\"/><line x1=\"210.0\" y1=\"221.3\" x2=\"210.0\" y2=\"88.7\" class=\"svg-aux\"/><circle cx=\"305.2\" cy=\"132.8\" r=\"4.8\" class=\"svg-pt\"/><circle cx=\"114.8\" cy=\"177.2\" r=\"4.8\" class=\"svg-pt\"/><circle cx=\"210.0\" cy=\"88.7\" r=\"4.8\" class=\"svg-pt-v\"/><circle cx=\"210.0\" cy=\"221.3\" r=\"4.8\" class=\"svg-pt-v\"/><circle cx=\"210.0\" cy=\"221.3\" r=\"4.8\" class=\"svg-pt\"/><circle cx=\"210.0\" cy=\"88.7\" r=\"4.8\" class=\"svg-pt\"/><text x=\"315.2\" y=\"136.8\" class=\"svg-label-pt\">B</text><text x=\"96.8\" y=\"181.2\" class=\"svg-label-pt\">D</text><text x=\"210.0\" y=\"77.7\" text-anchor=\"middle\" class=\"svg-label-pt\">A</text><text x=\"210.0\" y=\"241.3\" text-anchor=\"middle\" class=\"svg-label-pt\">E</text><text x=\"220.0\" y=\"235.3\" class=\"svg-label-pt\">C</text><text x=\"194.0\" y=\"80.7\" class=\"svg-label-pt\">F</text>",
+      "prompt": "1辺の長さが 6 である凸多面体「正八面体」があります。左の3D正八面体を回しながら確認し、1つの正方形を底面とみたときの高さと正八面体全体の体積の組み合わせはどれ？",
       "options": [
         { "label": "高さ 6√2、体積 72√2", "correct": true },
-        { "label": "高さ 6、体積 72√2", "correct": false },
+        { "label": "高さ 3√2、体積 72√2", "correct": false },
         { "label": "高さ 6√2、体積 36√2", "correct": false },
-        { "label": "高さ 3√2、体積 72√2", "correct": false }
+        { "label": "高さ 6、体積 72√2", "correct": false }
       ],
-      "hint": "底面の四角形 BCDE は1辺 6 の正方形なので面積は 6² = 36、対角線の長さは 6√2。上下2つの合同な四角錐（各高さ 3√2）の合計として計算しよう！",
-      "explanation": "底面 BCDE は1辺 6 の正方形（面積 36）で、対角線の長さは 6√2。よって高さ AE = 6√2。上側の四角錐 A-BCDE の高さは 3√2 なので、体積は {(1/3) × 36 × 3√2} × 2 = 72√2 です。全20問完全制覇おめでとう！"
+      "hint": "1つの面（1辺 6 の正方形）を底面とみると、その対角線の長さ 6√2 が反対側の頂点までの高さになります。上下2つの合同な四角錐（各高さ 3√2）の合計として計算しよう！",
+      "explanation": "1辺 6 の正方形の対角線の長さは 6√2 なので、向かい合う面どうしの距離（高さ）は 6√2。1つの四角錐の体積は (1/3) × 6² × 3√2 = 36√2 なので、上下2つ分で 72√2 です。全20問完全制覇おめでとう！"
     }
   ]
 }
