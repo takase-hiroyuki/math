@@ -249,11 +249,12 @@ function getCurrentStage() { return STAGES[appState.stageIdx]; }
 function getCurrentQuestion() { return getCurrentStage().questions[appState.questionIdx]; }
 
 function applyHashFromUrl() {
-  const raw = decodeURIComponent(window.location.hash.replace(/^#/, '')).trim();
+  const raw = decodeURIComponent(window.location.hash.replace(/^#/, '')).trim().toLowerCase();
   if (!raw || !STAGES.length) return false;
 
+  // 1. 問題ID直接一致（例: #pp1_1, #pp4_5）
   for (let sIdx = 0; sIdx < STAGES.length; sIdx++) {
-    const qIdx = STAGES[sIdx].questions.findIndex(q => q.id === raw);
+    const qIdx = STAGES[sIdx].questions.findIndex(q => q.id.toLowerCase() === raw);
     if (qIdx !== -1) {
       appState.stageIdx = sIdx;
       appState.questionIdx = qIdx;
@@ -262,7 +263,8 @@ function applyHashFromUrl() {
     }
   }
 
-  const m = raw.match(/^(?:step)?(\d+)[-_]q?(\d+)$/i);
+  // 2. ステップ＋問題番号指定（例: #step1_q2, #pp2-3, #1-2）
+  const m = raw.match(/^(?:step|pp)?(\d+)[-_]q?(\d+)$/i);
   if (m) {
     const sIdx = Number(m[1]) - 1;
     const qIdx = Number(m[2]) - 1;
@@ -274,6 +276,24 @@ function applyHashFromUrl() {
     }
   }
 
+  // 3. 通し番号指定（例: #q1 〜 #q20）
+  const mq = raw.match(/^q(\d+)$/i);
+  if (mq) {
+    let rem = Number(mq[1]) - 1;
+    if (rem >= 0) {
+      for (let sIdx = 0; sIdx < STAGES.length; sIdx++) {
+        if (rem < STAGES[sIdx].questions.length) {
+          appState.stageIdx = sIdx;
+          appState.questionIdx = rem;
+          appState.hintOpen = false;
+          return true;
+        }
+        rem -= STAGES[sIdx].questions.length;
+      }
+    }
+  }
+
+  // 4. ステップ番号のみ指定（例: #step2）
   const ms = raw.match(/^step(\d+)$/i);
   if (ms) {
     const sIdx = Number(ms[1]) - 1;
@@ -287,17 +307,34 @@ function applyHashFromUrl() {
   return false;
 }
 
-function syncUrlHash() {
+function syncUrlHash(pushHistory = false) {
   if (!STAGES.length) return;
   const q = getCurrentQuestion();
-  if (q && q.id) {
-    history.replaceState(null, '', '#' + q.id);
+  if (!q || !q.id) return;
+  const targetHash = '#' + q.id;
+  if (window.location.hash.toLowerCase() !== targetHash.toLowerCase()) {
+    if (pushHistory && window.history && window.history.pushState) {
+      window.history.pushState(null, '', targetHash);
+    } else if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', targetHash);
+    } else {
+      window.location.hash = q.id;
+    }
   }
+}
+
+function navigateTo(stageIdx, questionIdx, pushHistory = true) {
+  if (!STAGES[stageIdx] || !STAGES[stageIdx].questions[questionIdx]) return;
+  appState.stageIdx = stageIdx;
+  appState.questionIdx = questionIdx;
+  appState.hintOpen = false;
+  syncUrlHash(pushHistory);
+  renderAll();
 }
 
 function renderAll() {
   if (!STAGES.length) return;
-  syncUrlHash();
+  syncUrlHash(false);
   const st = getCurrentStage();
   const q = getCurrentQuestion();
   const res = appState.results[q.id];
@@ -330,7 +367,7 @@ function renderAll() {
     if (sr?.status === 'correct') btn.classList.add('is-correct');
     else if (sr?.status === 'wrong') btn.classList.add('is-wrong');
     btn.textContent = `Q${i + 1}${sr?.status === 'correct' ? ' ✓' : (sr?.status === 'wrong' ? ' !' : '')}`;
-    btn.onclick = () => { appState.questionIdx = i; appState.hintOpen = false; renderAll(); };
+    btn.onclick = () => navigateTo(appState.stageIdx, i, true);
     dotsEl.appendChild(btn);
   });
 
@@ -425,18 +462,22 @@ function renderAll() {
 [0, 1, 2, 3].forEach(i => {
   document.getElementById(`stage-btn-${i}`).onclick = () => {
     if (!STAGES[i]) return;
-    appState.stageIdx = i; appState.questionIdx = 0; appState.hintOpen = false; renderAll();
+    navigateTo(i, 0, true);
   };
 });
 document.getElementById('btn-hint').onclick = () => { appState.hintOpen = !appState.hintOpen; renderAll(); };
 document.getElementById('btn-next-q').onclick = () => {
   const st = getCurrentStage();
-  if (appState.questionIdx < st.questions.length - 1) { appState.questionIdx++; appState.hintOpen = false; }
-  else if (appState.stageIdx < STAGES.length - 1) { appState.stageIdx++; appState.questionIdx = 0; appState.hintOpen = false; }
-  renderAll();
+  if (appState.questionIdx < st.questions.length - 1) {
+    navigateTo(appState.stageIdx, appState.questionIdx + 1, true);
+  } else if (appState.stageIdx < STAGES.length - 1) {
+    navigateTo(appState.stageIdx + 1, 0, true);
+  }
 };
 document.getElementById('btn-summary-next').onclick = () => {
-  if (appState.stageIdx < STAGES.length - 1) { appState.stageIdx++; appState.questionIdx = 0; appState.hintOpen = false; renderAll(); }
+  if (appState.stageIdx < STAGES.length - 1) {
+    navigateTo(appState.stageIdx + 1, 0, true);
+  }
 };
 document.getElementById('btn-toggle-ref').onclick = () => {
   appState.refOpen = !appState.refOpen; renderAll();
@@ -449,11 +490,30 @@ document.getElementById('btn-reset').onclick = function() {
     return;
   }
   this.dataset.armed = 'false'; this.textContent = '進捗をリセット';
-  appState.results = {}; appState.stageIdx = 0; appState.questionIdx = 0; appState.hintOpen = false;
-  buildOptionOrders(); renderAll();
+  appState.results = {};
+  buildOptionOrders();
+  navigateTo(0, 0, true);
 };
 
+const copyLinkBtn = document.getElementById('btn-copy-link');
+if (copyLinkBtn) {
+  copyLinkBtn.onclick = async () => {
+    syncUrlHash(false);
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      copyLinkBtn.textContent = 'コピー完了 ✓';
+      setTimeout(() => { copyLinkBtn.textContent = '問題URLをコピー'; }, 2000);
+    } catch {
+      copyLinkBtn.textContent = window.location.hash;
+      setTimeout(() => { copyLinkBtn.textContent = '問題URLをコピー'; }, 2500);
+    }
+  };
+}
+
 window.addEventListener('hashchange', () => {
+  if (applyHashFromUrl()) renderAll();
+});
+window.addEventListener('popstate', () => {
   if (applyHashFromUrl()) renderAll();
 });
 
