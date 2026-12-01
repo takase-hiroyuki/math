@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>漸化式ドリル｜調布北高</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="zenkashiki-drill.css">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= START ================= -->
+  <section id="screen-start">
+    <div class="lead">
+      <figure class="school-banner" aria-label="調布北高のイラスト">
+        <svg viewBox="0 0 1180 250" role="img" aria-label="調布北高の校舎と漸化式のイメージ">
+          <rect class="sb-bg" x="0" y="0" width="1180" height="250"></rect>
+          <rect class="sb-sky" x="0" y="0" width="1180" height="118"></rect>
+          <circle cx="1060" cy="52" r="30" fill="#ffe800" stroke="#1d2a5a" stroke-width="3"></circle>
+          <g>
+            <polygon class="sb-roof" points="70,92 230,38 390,92"></polygon>
+            <rect class="sb-building" x="92" y="92" width="276" height="118"></rect>
+            <rect class="sb-window" x="118" y="112" width="42" height="34"></rect>
+            <rect class="sb-window" x="178" y="112" width="42" height="34"></rect>
+            <rect class="sb-window" x="238" y="112" width="42" height="34"></rect>
+            <rect class="sb-window" x="298" y="112" width="42" height="34"></rect>
+            <rect class="sb-door" x="204" y="158" width="52" height="52"></rect>
+            <polygon class="sb-flag" points="230,38 230,10 262,19 230,28"></polygon>
+            <line x1="230" y1="38" x2="230" y2="8" stroke="#1d2a5a" stroke-width="3"></line>
+          </g>
+          <g>
+            <!-- 漸化式のステップ（a1 -> a2 -> a3 -> an） -->
+            <rect x="855" y="164" width="42" height="46" rx="4" fill="#006aa8" stroke="#1d2a5a" stroke-width="3"></rect>
+            <rect x="910" y="136" width="42" height="74" rx="4" fill="#006aa8" stroke="#1d2a5a" stroke-width="3"></rect>
+            <rect x="965" y="102" width="42" height="108" rx="4" fill="#006aa8" stroke="#1d2a5a" stroke-width="3"></rect>
+            <rect x="1020" y="62" width="42" height="148" rx="4" fill="#ff52b4" stroke="#1d2a5a" stroke-width="3"></rect>
+            <path d="M 876 154 Q 903 122 931 126" fill="none" stroke="#d00074" stroke-width="3.5" stroke-linecap="round"></path>
+            <path d="M 931 126 Q 958 90 986 92" fill="none" stroke="#d00074" stroke-width="3.5" stroke-linecap="round"></path>
+            <path d="M 986 92 Q 1013 52 1041 52" fill="none" stroke="#d00074" stroke-width="3.5" stroke-linecap="round"></path>
+            <text x="876" y="193" text-anchor="middle" fill="#ffffff" font-family="Noto Serif JP, serif" font-weight="700" font-size="18">a₁</text>
+            <text x="931" y="179" text-anchor="middle" fill="#ffffff" font-family="Noto Serif JP, serif" font-weight="700" font-size="18">a₂</text>
+            <text x="986" y="162" text-anchor="middle" fill="#ffffff" font-family="Noto Serif JP, serif" font-weight="700" font-size="18">a₃</text>
+            <text x="1041" y="142" text-anchor="middle" fill="#ffffff" font-family="Noto Serif JP, serif" font-weight="700" font-size="18">aₙ</text>
+          </g>
+          <rect class="sb-name-bg" x="400" y="52" width="400" height="96" rx="10"></rect>
+          <text class="sb-name" x="600" y="122" text-anchor="middle">調布北高</text>
+          <text class="sb-sub" x="600" y="182" text-anchor="middle">数学B「数列」— 漸化式の「型」を見抜いて一般項を求めよう！</text>
+          <text class="sb-formula" x="600" y="216" text-anchor="middle">等差・等比・階差・特性方程式・置き換えの全20問</text>
+        </svg>
+      </figure>
+
+      <span class="kicker">数学B ・ 数列</span>
+      <h1>漸化式は、<span class="hl">「型」</span>を見抜けば<br>必ず解ける。</h1>
+      <p>高校2年生で習う漸化式のドリルです。問題を見て<strong>どの型か</strong>を判断し、一般項 \(a_n\) を求める練習をします。1問ごとに解説が出るので、間違えてもその場で理解できます。</p>
+      <div class="lead-meta">
+        <span>1問 = 5点</span>
+        <span>4つの選択肢から選ぶ</span>
+        <span>答えたらすぐ解説</span>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h2>解法の型 ・ 早見表</h2>
+      <p>まずはここを眺めてから始めよう</p>
+    </div>
+    <div class="type-grid">
+      <div class="type-card">
+        <h3><span class="type-num">1</span>等差型・等比型</h3>
+        <span class="formula">\(a_{n+1} = a_n + d\) ／ \(a_{n+1} = r a_n\)</span>
+        <p>差が一定なら等差数列、比が一定なら等比数列。そのまま一般項の公式に当てはめる。</p>
+      </div>
+      <div class="type-card">
+        <h3><span class="type-num">2</span>階差数列型</h3>
+        <span class="formula">\(a_{n+1} = a_n + f(n)\)</span>
+        <p>階差数列 \(b_n = f(n)\) の和を使って、\(a_n = a_1 + \sum_{k=1}^{n-1} b_k\) （\(n \ge 2\)）で求める。</p>
+      </div>
+      <div class="type-card">
+        <h3><span class="type-num">3</span>特性方程式型</h3>
+        <span class="formula">\(a_{n+1} = p a_n + q\)</span>
+        <p>\(\alpha = p\alpha + q\) を解いて α を求め、\(a_{n+1} - \alpha = p(a_n - \alpha)\) と変形すると等比数列になる。</p>
+      </div>
+      <div class="type-card">
+        <h3><span class="type-num">4</span>置き換え型（応用）</h3>
+        <span class="formula">\(b_n = \frac{1}{a_n}\) などに置き換える</span>
+        <p>逆数をとる、両辺を割るなど、置き換えで知っている型（等差・等比）に持ち込むのがコツ。</p>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h2>モードを選ぶ</h2>
+      <p>問題はシャッフルされます</p>
+    </div>
+    <div class="mode-list" role="group" aria-label="モード選択">
+      <button type="button" class="mode-btn" data-mode="warmup" aria-pressed="true">
+        <span class="radio" aria-hidden="true"></span>
+        <span class="mode-main">
+          <span class="mode-name">ウォーミングアップ <span class="mode-badge">基礎</span></span>
+          <span class="mode-desc">等差・等比と、漸化式から項を計算する基本問題だけ。まず型に慣れたい人に。</span>
+        </span>
+        <span class="mode-count">10問<small>50点満点</small></span>
+      </button>
+      <button type="button" class="mode-btn" data-mode="standard" aria-pressed="false">
+        <span class="radio" aria-hidden="true"></span>
+        <span class="mode-main">
+          <span class="mode-name">実力テスト <span class="mode-badge">基礎〜標準</span></span>
+          <span class="mode-desc">階差数列型と特性方程式型まで入った、定期テスト対策の中心セット。</span>
+        </span>
+        <span class="mode-count">16問<small>80点満点</small></span>
+      </button>
+      <button type="button" class="mode-btn" data-mode="challenge" aria-pressed="false">
+        <span class="radio" aria-hidden="true"></span>
+        <span class="mode-main">
+          <span class="mode-name">全問チャレンジ <span class="mode-badge">応用あり</span></span>
+          <span class="mode-desc">逆数型や「割って変形する」応用問題を含む全20問。100点満点を狙う人向け。</span>
+        </span>
+        <span class="mode-count">20問<small>100点満点</small></span>
+      </button>
+    </div>
+
+    <button type="button" class="start-btn" id="startBtn">ドリルをはじめる →</button>
+
+    <ul class="howto">
+      <li>選択肢をタップすると、その場で正解・不正解と解説が表示されます。</li>
+      <li>分からないときは「ヒント」ボタンで考え方の入口が見られます（減点なし）。</li>
+      <li>最後に得点と、問題ごとの見直しリストが表示されます。</li>
+    </ul>
+  </section>
+
+  <!-- ================= QUIZ ================= -->
+  <section id="screen-quiz" class="hidden" aria-live="polite">
+    <div class="quiz-top">
+      <div class="qcount">第 <span id="qNow">1</span> 問 <span>／ 全 <span id="qTotal">10</span> 問</span></div>
+      <div class="score-chip">現在の得点 <b id="scoreNow">0</b> 点</div>
+    </div>
+    <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
+
+    <div class="qcard">
+      <div class="qbadges">
+        <span class="badge type" id="qType">等差型</span>
+        <span class="badge level" id="qLevel">基礎</span>
+        <span class="badge" id="qIdBadge">#zk1</span>
+        <button type="button" class="badge copy-link-btn" id="copyLinkBtn" title="この問題のURLをコピー">URLコピー</button>
+      </div>
+      <p class="qtext" id="qText">問題データを読み込み中…</p>
+
+      <div class="hint-row">
+        <button type="button" class="hint-btn" id="hintBtn">ヒントを見る</button>
+        <div class="hint-box" id="hintBox"></div>
+      </div>
+
+      <div class="choices" id="choices"></div>
+
+      <div class="feedback" id="feedback">
+        <h3 id="feedbackTitle"></h3>
+        <div class="exp" id="feedbackExp"></div>
+      </div>
+      <button type="button" class="next-btn" id="nextBtn">次の問題へ →</button>
+    </div>
+
+    <div class="quit-row">
+      <button type="button" class="quit-btn" id="quitBtn">やめてモード選択に戻る</button>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section id="screen-result" class="hidden">
+    <div class="result-card">
+      <div class="school-stamp">調布北高</div>
+      <div class="done">— 結果発表 —</div>
+      <div class="score-big"><span id="finalScore">0</span><small> 点 ／ <span id="finalMax">50</span>点</small></div>
+      <p class="score-sub"><span id="finalCorrect">0</span>問正解 ／ 全<span id="finalTotal">5</span>問（正答率 <span id="finalRate">0</span>%）</p>
+      <div class="score-comment" id="scoreComment"></div>
+      <div class="stat-row">
+        <div class="stat"><b id="statCorrect">0</b><span>正解数</span></div>
+        <div class="stat"><b id="statRate">0%</b><span>正答率</span></div>
+        <div class="stat"><b id="statMode">基礎</b><span>モード</span></div>
+      </div>
+      <div class="weak-box" id="weakBox"></div>
+    </div>
+
+    <div class="section-title">
+      <h2>見直しリスト</h2>
+      <p>間違えた問題は解説を読み直そう</p>
+    </div>
+    <div class="review-list" id="reviewList"></div>
+
+    <div class="result-actions">
+      <button type="button" class="btn-primary" id="retryBtn">同じモードでもう一度</button>
+      <button type="button" class="btn-ghost" id="backBtn">モード選択に戻る</button>
+    </div>
+    <p class="sr-note">得点はこの画面の中だけの計算です。回答がどこかに保存・送信されることはありません。</p>
+  </section>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="zenkashiki-drill.js"></script>
+</body>
+</html>
