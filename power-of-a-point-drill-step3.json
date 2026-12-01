@@ -1,0 +1,110 @@
+{
+  "id": 2,
+  "label": "STEP 03",
+  "title": "割線と接線（PA · PB = PT²）",
+  "questions": [
+    {
+      "id": "pp3_1",
+      "title": "割線と接線の基本公式 PA · PB = PT²",
+      "prompt": "円の外部の点 P から円に割線と接線を引き、割線と円の交点を A, B、接点を T とします。PA = 4、AB = 5 のとき、接線の長さ PT はいくら？",
+      "diagram": {
+        "type": "secantAndTangent",
+        "O": { "x": 255, "y": 155 },
+        "r": 82,
+        "P": { "x": 78, "y": 155 },
+        "angSecDeg": -5,
+        "opts": { "highlightTan": true }
+      },
+      "options": [
+        { "label": "PT = 6", "correct": true },
+        { "label": "PT = 2√5", "correct": false },
+        { "label": "PT = 36", "correct": false },
+        { "label": "PT = 4.5", "correct": false }
+      ],
+      "hint": "ここでも「手前 × 全体」が鉄則！PB = PA + AB = 4 + 5 = 9 なので、PT² = 4 × 9 を計算しよう。",
+      "explanation": "方べきの定理より PT² = PA · PB = 4 × (4 + 5) = 36。PT > 0 より PT = 6 です。"
+    },
+    {
+      "id": "pp3_2",
+      "title": "接線の長さ PT から割線の長さを求める",
+      "prompt": "円の外部の点 P から引いた接線の長さが PT = 6 で、割線が円と交わる2点 A, B について PA = 3 です。弦 AB の長さ x を求めよ。",
+      "diagram": {
+        "type": "secantAndTangent",
+        "O": { "x": 255, "y": 155 },
+        "r": 82,
+        "P": { "x": 78, "y": 155 },
+        "angSecDeg": -5,
+        "opts": { "highlightSec": true }
+      },
+      "options": [
+        { "label": "x = 9", "correct": true },
+        { "label": "x = 12", "correct": false },
+        { "label": "x = 3", "correct": false },
+        { "label": "x = 1", "correct": false }
+      ],
+      "hint": "まず PB = 3 + x を用いて 3(3 + x) = 6² = 36 を解こう！",
+      "explanation": "PA · PB = PT² より 3(3 + x) = 36 → 3 + x = 12 → x = 9 です（PB = 12 から PA = 3 を引いても求まります）。"
+    },
+    {
+      "id": "pp3_3",
+      "title": "接線と弦から手前の長さ PA を求める",
+      "prompt": "円の外部の点 P から引いた接線の長さが PT = 4、割線について AB = 6 のとき、PA の長さ x を求めよ。",
+      "diagram": {
+        "type": "secantAndTangent",
+        "O": { "x": 255, "y": 155 },
+        "r": 82,
+        "P": { "x": 78, "y": 155 },
+        "angSecDeg": -5
+      },
+      "options": [
+        { "label": "x = 2", "correct": true },
+        { "label": "x = 8", "correct": false },
+        { "label": "x = 4", "correct": false },
+        { "label": "x = 2.5", "correct": false }
+      ],
+      "hint": "x(x + 6) = 4² = 16 → x² + 6x − 16 = 0 を因数分解して解こう！",
+      "explanation": "x(x + 6) = 16 → x² + 6x − 16 = 0 → (x − 2)(x + 8) = 0。x > 0 より x = 2 です。"
+    },
+    {
+      "id": "pp3_4",
+      "title": "接線の長さと中心通る割線から半径 r を求める",
+      "prompt": "円Oの外部の点 P から円Oに接線 PT と、中心Oを通る割線 PAB を引きました。PT = 6、PA = 3 のとき、この円Oの半径 r はいくら？",
+      "diagram": {
+        "type": "secantAndTangent",
+        "O": { "x": 255, "y": 155 },
+        "r": 82,
+        "P": { "x": 78, "y": 155 },
+        "angSecDeg": 0,
+        "opts": { "showCenter": true }
+      },
+      "options": [
+        { "label": "r = 4.5", "correct": true },
+        { "label": "r = 9", "correct": false },
+        { "label": "r = 6", "correct": false },
+        { "label": "r = 3", "correct": false }
+      ],
+      "hint": "まず PA · PB = PT² から PB を求め、AB = PB − PA が直径 2r になることを使おう！",
+      "explanation": "3 · PB = 6² = 36 より PB = 12。直径 AB = PB − PA = 12 − 3 = 9 なので、半径 r = 9 ÷ 2 = 4.5 です。"
+    },
+    {
+      "id": "pp3_5",
+      "title": "2本の接線と方べき定理の比較",
+      "prompt": "円Oの外部の点 P から接線 PT と割線 PAB を引いたとき、常に成り立つ関係式はどれ？",
+      "diagram": {
+        "type": "secantAndTangent",
+        "O": { "x": 255, "y": 155 },
+        "r": 82,
+        "P": { "x": 78, "y": 155 },
+        "angSecDeg": -5
+      },
+      "options": [
+        { "label": "PA · PB = PT²", "correct": true },
+        { "label": "PA · AB = PT²", "correct": false },
+        { "label": "PA + PB = 2PT", "correct": false },
+        { "label": "PB² − PA² = PT²", "correct": false }
+      ],
+      "hint": "接点 T は2つの交点が1点に重なった場所なので、PA · PB = PT · PT = PT² になります。",
+      "explanation": "方べきの定理の接線パターンより、PA · PB = PT² が常に成り立ちます。"
+    }
+  ]
+}

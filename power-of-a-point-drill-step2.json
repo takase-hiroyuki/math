@@ -1,0 +1,115 @@
+{
+  "id": 1,
+  "label": "STEP 02",
+  "title": "円の外部の点 P と2本の割線",
+  "questions": [
+    {
+      "id": "pp2_1",
+      "title": "「手前 × 全体」の鉄則（PB = PA + AB）",
+      "prompt": "円の外部の点 P から2本の割線を引き、円との交点をそれぞれ A, B および C, D とします。PA = 4、AB = 5、PC = 3 のとき、PD の長さはいくら？",
+      "diagram": {
+        "type": "twoSecants",
+        "O": { "x": 255, "y": 155 },
+        "r": 82,
+        "P": { "x": 78, "y": 155 },
+        "ang1Deg": -8.5,
+        "ang2Deg": 10.5
+      },
+      "options": [
+        { "label": "PD = 12", "correct": true },
+        { "label": "PD = 20/3", "correct": false },
+        { "label": "PD = 9", "correct": false },
+        { "label": "PD = 6", "correct": false }
+      ],
+      "hint": "絶対に 4 × 5 としないこと！B までの距離は PB = PA + AB = 4 + 5 = 9 です。4 × 9 = 3 × PD を解こう。",
+      "explanation": "PB = PA + AB = 4 + 5 = 9。方べきの定理より PA · PB = PC · PD → 4 × 9 = 3 × PD → 3 × PD = 36 → PD = 12 です。"
+    },
+    {
+      "id": "pp2_2",
+      "title": "弦の長さ CD を求めよう（引き算を忘れずに！）",
+      "prompt": "円の外部の点 P から引いた2本の割線について、PA = 6、AB = 4、PC = 5 のとき、弦 CD の長さ x を求めよ。",
+      "diagram": {
+        "type": "twoSecants",
+        "O": { "x": 255, "y": 155 },
+        "r": 82,
+        "P": { "x": 78, "y": 155 },
+        "ang1Deg": -8.5,
+        "ang2Deg": 10.5,
+        "opts": { "highlightCD": true }
+      },
+      "options": [
+        { "label": "x = 7", "correct": true },
+        { "label": "x = 12", "correct": false },
+        { "label": "x = 4.8", "correct": false },
+        { "label": "x = 5", "correct": false }
+      ],
+      "hint": "PB = 6 + 4 = 10、PD = 5 + x です。6 × 10 = 5(5 + x) を立てて解こう！",
+      "explanation": "PB = 6 + 4 = 10、PD = 5 + x より、6 × 10 = 5(5 + x) → 60 = 25 + 5x → 5x = 35 → x = 7 です。"
+    },
+    {
+      "id": "pp2_3",
+      "title": "手前の長さ PA を 2次方程式で求める",
+      "prompt": "円の外部の点 P から引いた2本の割線について、PA = x、AB = 5、PC = 4、CD = 5 のとき、x の値を求めよ。",
+      "diagram": {
+        "type": "twoSecants",
+        "O": { "x": 255, "y": 155 },
+        "r": 82,
+        "P": { "x": 78, "y": 155 },
+        "ang1Deg": -8.5,
+        "ang2Deg": 10.5
+      },
+      "options": [
+        { "label": "x = 4", "correct": true },
+        { "label": "x = 9", "correct": false },
+        { "label": "x = 3", "correct": false },
+        { "label": "x = 5", "correct": false }
+      ],
+      "hint": "PB = x + 5、PD = 4 + 5 = 9 です。x(x + 5) = 4 × 9 = 36 を解いて、x > 0 を選ぼう！",
+      "explanation": "x(x + 5) = 4 × (4 + 5) → x² + 5x − 36 = 0 → (x − 4)(x + 9) = 0。x > 0 より x = 4 です。"
+    },
+    {
+      "id": "pp2_4",
+      "title": "円に内接する四角形の辺の延長の交点",
+      "prompt": "円に内接する四角形 ABCD の辺 BA と辺 CD の延長が点 P で交わっています。PA = 6、AB = 2、PD = 4 のとき、辺 CD の長さはいくら？",
+      "diagram": {
+        "type": "twoSecants",
+        "O": { "x": 255, "y": 155 },
+        "r": 82,
+        "P": { "x": 78, "y": 155 },
+        "ang1Deg": -8.5,
+        "ang2Deg": 10.5,
+        "opts": { "cyclicQuad": true, "swapCD": true }
+      },
+      "options": [
+        { "label": "CD = 8", "correct": true },
+        { "label": "CD = 12", "correct": false },
+        { "label": "CD = 3", "correct": false },
+        { "label": "CD = 4", "correct": false }
+      ],
+      "hint": "PB = 6 + 2 = 8、PC = 4 + CD です。6 × 8 = 4(4 + CD) を解こう！",
+      "explanation": "PA · PB = PD · PC より 6 × (6 + 2) = 4 × (4 + CD) → 48 = 16 + 4CD → 4CD = 32 → CD = 8 です。"
+    },
+    {
+      "id": "pp2_5",
+      "title": "中心を通る割線から円の半径 r を求める",
+      "prompt": "円Oの外部の点 P から2本の割線を引き、1本は A, B で交わり PA = 4、AB = 8 です。もう1本は中心Oを通り C, D で交わり PC = 3 のとき、円Oの半径 r はいくら？",
+      "diagram": {
+        "type": "twoSecants",
+        "O": { "x": 255, "y": 155 },
+        "r": 82,
+        "P": { "x": 78, "y": 155 },
+        "ang1Deg": -9.5,
+        "ang2Deg": 0,
+        "opts": { "showCenter": true }
+      },
+      "options": [
+        { "label": "r = 6.5", "correct": true },
+        { "label": "r = 13", "correct": false },
+        { "label": "r = 8", "correct": false },
+        { "label": "r = 16", "correct": false }
+      ],
+      "hint": "CD は中心Oを通るので「直径 2r」です！つまり PD = PC + 2r = 3 + 2r となります。",
+      "explanation": "PB = 4 + 8 = 12、PD = 3 + 2r。方べきの定理より 4 × 12 = 3(3 + 2r) → 48 = 9 + 6r → 6r = 39 → r = 6.5 です。"
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "id": 3,
+  "label": "STEP 04",
+  "title": "方べき定理の逆＆総合応用",
+  "questions": [
+    {
+      "id": "pp4_1",
+      "title": "方べき定理の逆：4点が同一円周上にあるか判定！",
+      "prompt": "2つの線分 AB と CD が点 P で交わり、PA = 3、PB = 8、PC = 4 です。4点 A, B, C, D が1つの円周上にあるとき、PD の長さはいくら？",
+      "diagram": {
+        "type": "internalChords",
+        "O": { "x": 205, "y": 155 },
+        "r": 88,
+        "P": { "x": 185, "y": 147 },
+        "ang1Deg": 22,
+        "ang2Deg": -64,
+        "opts": { "dashedCircle": true }
+      },
+      "options": [
+        { "label": "PD = 6", "correct": true },
+        { "label": "PD = 7", "correct": false },
+        { "label": "PD = 9", "correct": false },
+        { "label": "PD = 1.5", "correct": false }
+      ],
+      "hint": "4点 A, B, C, D が同一円周上にある条件は PA · PB = PC · PD です。",
+      "explanation": "方べき定理の逆より、3 × 8 = 4 × PD → 4 × PD = 24 → PD = 6 のとき、4点 A, B, C, D は同一円周上にあります。"
+    },
+    {
+      "id": "pp4_2",
+      "title": "延長上で交わる4点の共円条件",
+      "prompt": "半直線 PAB と半直線 PCD において、PA = 4、AB = 8、PC = 6、CD = x とします。4点 A, B, C, D が1つの円周上にあるとき、x の値はいくら？",
+      "diagram": {
+        "type": "twoSecants",
+        "O": { "x": 255, "y": 155 },
+        "r": 82,
+        "P": { "x": 78, "y": 155 },
+        "ang1Deg": -8.5,
+        "ang2Deg": 10.5,
+        "opts": { "dashedCircle": true }
+      },
+      "options": [
+        { "label": "x = 2", "correct": true },
+        { "label": "x = 8", "correct": false },
+        { "label": "x = 4", "correct": false },
+        { "label": "x = 16/3", "correct": false }
+      ],
+      "hint": "PB = 4 + 8 = 12、PD = 6 + x。4 × 12 = 6(6 + x) を解こう！",
+      "explanation": "方べき定理の逆より 4 × (4 + 8) = 6 × (6 + x) → 48 = 36 + 6x → 6x = 12 → x = 2 です。"
+    },
+    {
+      "id": "pp4_3",
+      "title": "2つの円の共通弦の延長から引いた2本の接線",
+      "prompt": "2つの円が2点 A, B で交わり、直線 AB 上の点 P からそれぞれの円に引いた接線の接点を T, T' とします。PT = 7 のとき、PT' の長さはいくら？",
+      "diagram": {
+        "type": "twoCirclesRadicalTangents"
+      },
+      "options": [
+        { "label": "PT' = 7", "correct": true },
+        { "label": "PT' = 14", "correct": false },
+        { "label": "PT' = 3.5", "correct": false },
+        { "label": "2円の半径が分からないと決まらない", "correct": false }
+      ],
+      "hint": "左の円でも右の円でも、同じ割線 PAB を使うので PT² = PA · PB かつ PT'² = PA · PB になります！",
+      "explanation": "左の円より PT² = PA · PB、右の円より PT'² = PA · PB。よって PT'² = PT² となり、PT' = PT = 7（常に等しい！）です。"
+    },
+    {
+      "id": "pp4_4",
+      "title": "接線の判定（方べき定理の逆の接線版）",
+      "prompt": "半直線 PAB 上に PA = 4、AB = 5 となる2点 A, B があり、半直線上にない点 T について PT = 6 です。直線 PT と 3点 A, B, T を通る円の位置関係は？",
+      "diagram": {
+        "type": "secantAndTangent",
+        "O": { "x": 255, "y": 155 },
+        "r": 82,
+        "P": { "x": 78, "y": 155 },
+        "angSecDeg": -5,
+        "opts": { "dashedCircle": true }
+      },
+      "options": [
+        { "label": "直線 PT は3点 A, B, T を通る円に点 T で接する", "correct": true },
+        { "label": "直線 PT は円の中心を通る", "correct": false },
+        { "label": "直線 PT と円は T 以外の点でも交わる", "correct": false },
+        { "label": "この条件だけでは位置関係は決まらない", "correct": false }
+      ],
+      "hint": "PA · PB = 4 × (4 + 5) = 36、PT² = 6² = 36 で両辺が一致しています！",
+      "explanation": "PA · PB = 4 × 9 = 36 かつ PT² = 6² = 36 より PA · PB = PT² が成り立つため、方べき定理の逆から直線 PT は3点 A, B, T を通る円に点 T で接します。"
+    },
+    {
+      "id": "pp4_5",
+      "title": "最終問題：2つの円の割線と弦の連鎖",
+      "prompt": "2つの円が2点 A, B で交わり、直線 AB 上の点 P から左の円に割線 PCD、右の円に割線 PEF を引きました。PC = 4、CD = 5、PE = 3 のとき、弦 EF の長さ x を求めよ。",
+      "diagram": {
+        "type": "twoCirclesRadicalSecants"
+      },
+      "options": [
+        { "label": "x = 9", "correct": true },
+        { "label": "x = 12", "correct": false },
+        { "label": "x = 6", "correct": false },
+        { "label": "x = 20/3", "correct": false }
+      ],
+      "hint": "共通の橋渡しは PA · PB！左の円から PA · PB = PC · PD = 4 × (4 + 5) = 36 なので、右の円でも PE · PF = 36 になります。",
+      "explanation": "左の円より PA · PB = 4 × (4 + 5) = 36。右の円より PA · PB = PE · PF = 3(3 + x)。よって 3(3 + x) = 36 → 3 + x = 12 → x = 9 です。全20問完全制覇おめでとう！"
+    }
+  ]
+}
