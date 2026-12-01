@@ -1,34 +1,285 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
 <title>数学ドリル集｜調布北高</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
 <style>
-  body { font-family: sans-serif; background:#eef4f2; color:#1c2b33; margin:0; padding:24px; }
-  main { max-width:640px; margin:0 auto; }
-  h1 { font-size:1.5rem; margin-bottom:24px; }
-  h2 { font-size:1.15rem; color:#1d2a5a; border-left:4px solid #006aa8; padding-left:10px; margin:28px 0 12px; }
-  a.card { display:block; background:#fff; border-radius:12px; padding:20px; margin:14px 0; text-decoration:none; color:#1c2b33; box-shadow:0 2px 8px rgba(0,0,0,.08); }
-  a.card:hover { box-shadow:0 4px 12px rgba(0,0,0,.14); }
-  a.card b { font-size:1.12rem; display:block; margin-bottom:6px; }
-  a.card span { color:#5a6b72; font-size:.95rem; }
+  :root{
+    --bg:#F4F6F8;
+    --surface:#FFFFFF;
+    --surface-2:#EEF3F1;
+    --ink:#17233B;
+    --muted:#5B6B82;
+    --line:#D9E2EC;
+    --line-strong:#B9C8D8;
+    --accent:#0F766E;
+    --accent-strong:#0A5C55;
+    --accent-soft:#E0F2F0;
+    --navy:#1E3A5F;
+    --gold:#B45309;
+    --gold-soft:#FEF3C7;
+    --shadow:0 10px 30px rgba(23,35,59,.08);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0F1622;
+      --surface:#1A2436;
+      --surface-2:#222F47;
+      --ink:#EAF0F8;
+      --muted:#9FB0C6;
+      --line:#2E3D55;
+      --line-strong:#415574;
+      --accent:#2DD4BF;
+      --accent-strong:#5EEAD4;
+      --accent-soft:#123B38;
+      --navy:#93C5FD;
+      --gold:#FBBF24;
+      --gold-soft:#3A2E0A;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans JP", system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    line-height:1.75;
+    font-size:16px;
+  }
+  main{max-width:760px; margin:0 auto; padding:24px 16px 64px}
+  @media(min-width:720px){ main{padding:36px 24px 80px} }
+
+  /* ---------- Header ---------- */
+  .hero{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:20px;
+    box-shadow:var(--shadow);
+    padding:26px 22px 22px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:""; position:absolute; inset:0 auto 0 0; width:6px; background:var(--accent);
+  }
+  .kicker{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:.78rem; font-weight:700; letter-spacing:.08em; color:var(--accent-strong);
+    background:var(--accent-soft); border-radius:999px; padding:4px 12px; margin-bottom:12px;
+  }
+  h1{
+    font-family:"Noto Serif JP", serif;
+    font-size:clamp(1.6rem, 5vw, 2.25rem);
+    line-height:1.35; margin:0 0 10px; font-weight:700; letter-spacing:.02em;
+  }
+  h1 .school{color:var(--navy)}
+  .hero p{margin:0; color:var(--muted); font-size:.96rem}
+  .hero-meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+  .hero-meta span{
+    font-size:.8rem; font-weight:700; color:var(--ink);
+    border:1px solid var(--line); border-radius:999px; padding:5px 12px; background:var(--surface-2);
+  }
+
+  /* ---------- Section ---------- */
+  .section-head{
+    display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px;
+    margin:34px 2px 14px;
+    border-left:4px solid var(--navy);
+    padding-left:12px;
+  }
+  .section-head h2{
+    font-size:1.14rem; color:var(--navy); margin:0; font-weight:900; letter-spacing:.02em;
+  }
+  .section-head span{
+    font-size:.82rem; font-weight:700; color:var(--muted);
+  }
+
+  /* ---------- Drill Cards ---------- */
+  .card-list{display:grid; gap:12px}
+  a.card{
+    display:flex; gap:14px; align-items:flex-start;
+    background:var(--surface);
+    border:1.5px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px 18px 18px 16px;
+    text-decoration:none;
+    color:var(--ink);
+    box-shadow:0 2px 8px rgba(23,35,59,.04);
+    transition:border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+    min-height:4.5rem;
+  }
+  a.card:hover{
+    border-color:var(--accent);
+    transform:translateY(-2px);
+    box-shadow:var(--shadow);
+  }
+  a.card:focus-visible{
+    outline:3px solid var(--accent);
+    outline-offset:2px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    a.card{transition:none}
+    a.card:hover{transform:none}
+  }
+  .card-num{
+    flex:none;
+    width:34px; height:34px; border-radius:10px;
+    display:grid; place-items:center;
+    background:var(--navy); color:#fff;
+    font-weight:900; font-size:.95rem; margin-top:2px;
+  }
+  @media (prefers-color-scheme: dark){
+    .card-num{background:var(--accent); color:#04211E}
+  }
+  .card-body{flex:1; min-width:0}
+  .card-top{
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:4px;
+  }
+  .card-title{
+    font-size:1.06rem; font-weight:900; line-height:1.45; color:var(--ink);
+  }
+  .card-badges{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px}
+  .badge{
+    font-size:.72rem; font-weight:700; letter-spacing:.03em;
+    padding:2px 9px; border-radius:999px;
+    background:var(--surface-2); color:var(--muted); border:1px solid var(--line);
+  }
+  .badge.points{background:var(--accent-soft); color:var(--accent-strong); border-color:transparent}
+  .badge.new{background:var(--gold-soft); color:var(--gold); border-color:transparent}
+  .card-desc{
+    display:block; color:var(--muted); font-size:.9rem; line-height:1.65;
+  }
+  .card-arrow{
+    flex:none; align-self:center;
+    font-weight:900; font-size:1.1rem; color:var(--accent-strong);
+    padding-left:4px;
+  }
+
+  footer{
+    margin-top:40px; padding-top:18px; border-top:1px solid var(--line);
+    text-align:center; font-size:.82rem; color:var(--muted);
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>数学ドリル集｜調布北高</h1>
 
-  <h2>高校1年（数学A・図形の性質）</h2>
-  <a class="card" href="cheba-menelaus-drill.html"><b>① チェバ・メネラウスの定理 ステップアップ演習（全20問・100点満点）</b><span>一筆書きで比を作る練習・見分け方・外分点・基本計算の4ステップ×5問。</span></a>
-  <a class="card" href="circle-line-drill.html"><b>② 円と直線 ステップアップ演習（全20問・100点満点）</b><span>円と直線の位置関係・弦の垂直二等分線・円周角と内接四角形・2つの円。4ステップ×5問。</span></a>
-  <a class="card" href="circle-tangent-drill.html"><b>③ 円と接線 ステップアップ演習（全20問・100点満点）</b><span>接線と半径の直交・2本の接線・三角形の内接円・接弦定理・共通接線。4ステップ×5問。</span></a>
-  <a class="card" href="power-of-a-point-drill.html"><b>④ 方べき定理 ステップアップ演習（全20問・100点満点）</b><span>内部交点・外部の2割線・割線と接線（PT²）・方べき定理の逆と応用。4ステップ×5問。</span></a>
-  <a class="card" href="polyhedra-solids-drill.html"><b>⑤ 正多面体と立体図形の計量 ステップアップ演習（全20問・100点満点）</b><span>3Dで回せる正多面体・オイラーの定理・相似比と体積比・立体図形の計量。4ステップ×5問。</span></a>
+  <header class="hero">
+    <span class="kicker">東京都立調布北高等学校 · 数学科 学習支援</span>
+    <h1>数学ドリル集｜<span class="school">調布北高</span></h1>
+    <p>1問ごとのヒント・ステップ解説・自動採点・弱点分析つきのWeb演習ドリルです。スマホ・タブレット・PCからインストール不要ですぐに練習できます。</p>
+    <div class="hero-meta">
+      <span>全8単元 ・ 計160問</span>
+      <span>1問 = 5点（各100点満点）</span>
+      <span>即時解説・見直し機能つき</span>
+    </div>
+  </header>
 
-  <h2>高校2年（数学B・数列）</h2>
-  <a class="card" href="chofukita-zenkashiki-drill.html"><b>⑥ 漸化式ドリル（基本・全20問）</b><span>等差・等比、階差数列型、特性方程式型、置き換え型など。</span></a>
-  <a class="card" href="zenkashiki-oyo-drill.html"><b>⑦ 漸化式の応用ドリル（全20問・100点満点）</b><span>領域・交点の増え方と、確率への応用（コイン・サイコロ・くじ引き）。</span></a>
+  <div class="section-head">
+    <h2>高校1年（数学A・図形の性質）</h2>
+    <span>全5単元</span>
+  </div>
+  <div class="card-list">
+    <a class="card" href="cheba-menelaus-drill.html">
+      <span class="card-num">1</span>
+      <span class="card-body">
+        <span class="card-top"><span class="card-title">チェバ・メネラウスの定理 ステップアップ演習</span></span>
+        <span class="card-badges"><span class="badge points">全20問・100点満点</span><span class="badge">4ステップ×5問</span></span>
+        <span class="card-desc">一筆書きで比を作る練習・定理の見分け方・外分点の扱い・基本計算まで段階的に演習。</span>
+      </span>
+      <span class="card-arrow" aria-hidden="true">→</span>
+    </a>
+
+    <a class="card" href="circle-line-drill.html">
+      <span class="card-num">2</span>
+      <span class="card-body">
+        <span class="card-top"><span class="card-title">円と直線 ステップアップ演習</span></span>
+        <span class="card-badges"><span class="badge points">全20問・100点満点</span><span class="badge">4ステップ×5問</span></span>
+        <span class="card-desc">円と直線の位置関係・弦の垂直二等分線・円周角と円に内接する四角形・2つの円の位置関係。</span>
+      </span>
+      <span class="card-arrow" aria-hidden="true">→</span>
+    </a>
+
+    <a class="card" href="circle-tangent-drill.html">
+      <span class="card-num">3</span>
+      <span class="card-body">
+        <span class="card-top"><span class="card-title">円と接線 ステップアップ演習</span></span>
+        <span class="card-badges"><span class="badge points">全20問・100点満点</span><span class="badge">4ステップ×5問</span></span>
+        <span class="card-desc">接線と半径の直交・外部の点から引いた2本の接線・三角形の内接円・接弦定理・共通接線。</span>
+      </span>
+      <span class="card-arrow" aria-hidden="true">→</span>
+    </a>
+
+    <a class="card" href="power-of-a-point-drill.html">
+      <span class="card-num">4</span>
+      <span class="card-body">
+        <span class="card-top"><span class="card-title">方べきの定理 ステップアップ演習</span></span>
+        <span class="card-badges"><span class="badge points">全20問・100点満点</span><span class="badge">4ステップ×5問</span></span>
+        <span class="card-desc">円の内部で交わる2弦・外部から引いた2本の割線・割線と接線（PT²）・方べきの定理の逆と応用。</span>
+      </span>
+      <span class="card-arrow" aria-hidden="true">→</span>
+    </a>
+
+    <a class="card" href="polyhedra-solids-drill.html">
+      <span class="card-num">5</span>
+      <span class="card-body">
+        <span class="card-top"><span class="card-title">正多面体と立体図形の計量 ステップアップ演習</span></span>
+        <span class="card-badges"><span class="badge points">全20問・100点満点</span><span class="badge">3Dモデル連動</span></span>
+        <span class="card-desc">3Dで回せる正多面体・オイラーの多面体定理・相似比と表面積比・体積比・立体図形の計量。</span>
+      </span>
+      <span class="card-arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <div class="section-head">
+    <h2>高校2年（数学B・数列）</h2>
+    <span>全3単元</span>
+  </div>
+  <div class="card-list">
+    <a class="card" href="chofukita-zenkashiki-drill.html">
+      <span class="card-num">6</span>
+      <span class="card-body">
+        <span class="card-top"><span class="card-title">漸化式ドリル（基本・型の見分け）</span></span>
+        <span class="card-badges"><span class="badge points">全20問・100点満点</span><span class="badge">基礎〜応用</span></span>
+        <span class="card-desc">等差型・等比型・階差数列型・特性方程式型・逆数などの置き換え型を総合演習。</span>
+      </span>
+      <span class="card-arrow" aria-hidden="true">→</span>
+    </a>
+
+    <a class="card" href="zenkashiki-tokusei-drill.html">
+      <span class="card-num">7</span>
+      <span class="card-body">
+        <span class="card-top"><span class="card-title">特性方程式型の漸化式ドリル（α = pα + q 特訓）</span></span>
+        <span class="card-badges"><span class="badge points">全20問・100点満点</span><span class="badge new">集中特訓</span></span>
+        <span class="card-desc">隣接2項間漸化式 aₙ₊₁ = paₙ + q に特化。α の導出・式変形・負の公比・分数解・係数整理まで完全網羅。</span>
+      </span>
+      <span class="card-arrow" aria-hidden="true">→</span>
+    </a>
+
+    <a class="card" href="zenkashiki-oyo-drill.html">
+      <span class="card-num">8</span>
+      <span class="card-body">
+        <span class="card-top"><span class="card-title">漸化式の応用ドリル（図形・確率漸化式）</span></span>
+        <span class="card-badges"><span class="badge points">全20問・100点満点</span><span class="badge">入試基礎</span></span>
+        <span class="card-desc">直線による平面の分割（領域・交点の増え方）と、確率漸化式（コイン・サイコロ・くじ引き）。</span>
+      </span>
+      <span class="card-arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <footer>
+    調布北高 数学科 学習用Webドリル集
+  </footer>
+
 </main>
 </body>
 </html>
