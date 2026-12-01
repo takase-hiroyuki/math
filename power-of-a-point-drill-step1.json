@@ -1,4 +1,76 @@
 {
+  "id": 0,
+  "label": "STEP 01",
+  "title": "円の内部で交わる2弦",
+  "questions": [
+    {
+      "id": "pp1_1",
+      "title": "内部で交わる2弦の基本計算",
+      "prompt": "円の2つの弦 AB, CD が円の内部の点 P で交わっています。PA = 6、PB = 4、PC = 3 のとき、PD の長さ x を求めよ。",
+      "diagram": {
+        "type": "internalChords",
+        "O": { "x": 205, "y": 155 },
+        "r": 88,
+        "P": { "x": 196, "y": 151 },
+        "ang1Deg": 22,
+        "ang2Deg": -64,
+        "opts": {
+          "badges": { "PA": "6", "PB": "4", "PC": "3", "PD": "x" }
+        }
+      },
+      "options": [
+        { "label": "x = 8", "correct": true },
+        { "label": "x = 2", "correct": false },
+        { "label": "x = 7", "correct": false },
+        { "label": "x = 4.5", "correct": false }
+      ],
+      "hint": "交点 P から同じ弦の両端までの長さを掛け算しよう！PA × PB = PC × PD に代入します。",
+      "explanation": "方べきの定理より PA · PB = PC · PD → 6 × 4 = 3x → 3x = 24 → x = 8 です。"
+    },
+    {
+      "id": "pp1_2",
+      "title": "弦全体の長さから一部を引いて当てはめる",
+      "prompt": "円の2つの弦 AB, CD が内部の点 P で交わっています。PA = 3、AB = 11、PC = 6 のとき、PD の長さ x を求めよ。",
+      "diagram": {
+        "type": "internalChords",
+        "O": { "x": 205, "y": 155 },
+        "r": 88,
+        "P": { "x": 168, "y": 140 },
+        "ang1Deg": 22,
+        "ang2Deg": -64
+      },
+      "options": [
+        { "label": "x = 4", "correct": true },
+        { "label": "x = 5.5", "correct": false },
+        { "label": "x = 7", "correct": false },
+        { "label": "x = 18", "correct": false }
+      ],
+      "hint": "与えているのは PB ではなく「弦全体の長さ AB = 11」です！まず PB = AB − PA = 11 − 3 = 8 を求めよう。",
+      "explanation": "PB = 11 − 3 = 8。方べきの定理より PA · PB = PC · PD → 3 × 8 = 6x → 6x = 24 → x = 4 です。"
+    },
+    {
+      "id": "pp1_3",
+      "title": "二等分される弦と2次方程式",
+      "prompt": "円の2つの弦 AB, CD が点 P で交わり、P は弦 CD の中点（PC = PD）です。PA = 4、PB = 9 のとき、弦 CD 全体の長さはいくら？",
+      "diagram": {
+        "type": "internalChords",
+        "O": { "x": 205, "y": 155 },
+        "r": 88,
+        "P": { "x": 185, "y": 147 },
+        "ang1Deg": 22,
+        "ang2Deg": -68,
+        "opts": { "highlightCD": true }
+      },
+      "options": [
+        { "label": "CD = 12", "correct": true },
+        { "label": "CD = 6", "correct": false },
+        { "label": "CD = 13", "correct": false },
+        { "label": "CD = 36", "correct": false }
+      ],
+      "hint": "PC = PD = x とおくと、x² = 4 × 9 = 36 → x = 6。聞かれているのは「CD 全体の長さ」なので 2倍 しよう！",
+      "explanation": "PC = PD = x とおくと、x² = 4 × 9 = 36 より x = 6（x > 0）。よって弦 CD = 6 × 2 = 12 です。"
+    },
+    {
       "id": "pp1_4",
       "title": "2次方程式を立てて長さを求める",
       "prompt": "円の2つの弦 AB, CD が内部の点 P で交わっています。PA = 3、PB = 6、CD = 11（PC < PD）のとき、PC の長さはいくら？",
@@ -19,3 +91,25 @@
       "hint": "PC = x とおくと PD = 11 − x。x(11 − x) = 3 × 6 = 18 より x² − 11x + 18 = 0 を解いて、PC < PD となる方を選ぼう！",
       "explanation": "x(11 − x) = 18 → x² − 11x + 18 = 0 → (x − 2)(x − 9) = 0。PC < PD より PC = 2、PD = 9 です。"
     },
+    {
+      "id": "pp1_5",
+      "title": "直径と弦の交点から円の半径を求める",
+      "prompt": "円Oの内部の点 P を通る弦 AB があり、PA = 6、PB = 4 です。中心Oと点 P の距離が OP = 5 のとき、この円Oの半径 r はいくら？",
+      "diagram": {
+        "type": "diameterChord",
+        "O": { "x": 205, "y": 155 },
+        "r": 88,
+        "opDist": 62.8,
+        "angDeg": 72
+      },
+      "options": [
+        { "label": "r = 7", "correct": true },
+        { "label": "r = 5", "correct": false },
+        { "label": "r = √29", "correct": false },
+        { "label": "r = 24", "correct": false }
+      ],
+      "hint": "O と P を通る直径 CD を引くと、PC = r + 5、PD = r − 5 と表せます！(r + 5)(r − 5) = 6 × 4 を解こう！",
+      "explanation": "O と P を通る直径を CD とすると PC = r + 5、PD = r − 5。方べきの定理より (r + 5)(r − 5) = 6 × 4 → r² − 25 = 24 → r² = 49 → r = 7 です。"
+    }
+  ]
+}
